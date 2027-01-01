@@ -4512,7 +4512,7 @@ body[data-role="customer"] #cHome .cats#cats6 .cat.cat-all.cat-all .cat-all-tx s
           </div>
         </div>
       </section>
-      <div class="trust-strip" aria-label="실시간 현황 및 보안 안내"><i class="trust-dot" aria-hidden="true"></i><span>실시간 <b>342</b>건 경매 중 · 등록 업체 <b>867</b>곳 · 직거래·연락처 AI 자동 차단</span></div>
+      <div class="trust-strip" aria-label="정식 오픈 준비 안내"><i class="trust-dot" aria-hidden="true"></i><span>블라인드 역경매 정식 오픈 준비 중 · <b>실시간 집계는 오픈 후 표시</b> · 직거래·연락처 AI 자동 차단</span></div>
 
       <div class="hm-sec"><h2>카테고리</h2></div>
       <div class="cats" id="cats6"></div>
@@ -4523,21 +4523,21 @@ body[data-role="customer"] #cHome .cats#cats6 .cat.cat-all.cat-all .cat-all-tx s
 
       <div id="playHub"></div>
       <div class="home-duo">
-      <section class="lfeed" id="homeLiveFeed" aria-label="실시간 거래 피드">
+      <section class="lfeed" id="homeLiveFeed" aria-label="거래 피드 예시">
         <div class="lfeed-head">
-          <div class="lfeed-title"><span class="lfeed-dot" aria-hidden="true"></span><b>실시간 거래 피드</b><span class="lfeed-badge">예시 데이터 · 실제 오픈 시 실거래 자동 연동</span></div>
+          <div class="lfeed-title"><span class="lfeed-dot" aria-hidden="true"></span><b>거래 피드 (예시)</b><span class="lfeed-badge">체험용 예시 데이터 · 정식 오픈 후 실거래 자동 연동</span></div>
           <button type="button" class="lfeed-more" data-ctab="watch" aria-label="관전 화면으로 이동">관전 →</button>
         </div>
         <div class="lf-body">
-          <div class="lfmap" id="homeLiveMap" role="group" aria-label="전국 실시간 매칭 미니 지도">
+          <div class="lfmap" id="homeLiveMap" role="group" aria-label="전국 매칭 예시 미니 지도">
             <div class="hm-col l">
-              <span class="hm-live"><i aria-hidden="true"></i>전국 실시간 매칭</span>
+              <span class="hm-live"><i aria-hidden="true"></i>전국 매칭 (예시)</span>
               <b id="hmLiveCount">14<em>건</em></b>
               <div class="hm-chips" id="hmChips"></div>
             </div>
             <div class="hm-svg-wrap" id="hmSvgWrap"></div>
             <div class="hm-col r">
-              <span class="hm-lg"><i class="lg hot" aria-hidden="true"></i>지금 매칭</span>
+              <span class="hm-lg"><i class="lg hot" aria-hidden="true"></i>예시 매칭</span>
               <span class="hm-lg"><i class="lg" aria-hidden="true"></i>진행 중</span>
               <span class="hm-note">지역 · 익명</span>
             </div>
@@ -4593,7 +4593,7 @@ body[data-role="customer"] #cHome .cats#cats6 .cat.cat-all.cat-all .cat-all-tx s
 </main>
 
   <nav class="bnav" id="bnav" aria-label="고객 하단 메뉴">
-    <div class="bnav-strip"><span class="bnav-lv" id="bnavLv">Lv.4 실버</span><i>·</i><span id="bnavExp">850 EXP</span><i>·</i><span id="bnavPt">5,000P</span><i>·</i><span>참여권 <b id="bnavTicket">1</b>장</span></div>
+    <div class="bnav-strip"><span class="bnav-lv" id="bnavLv">Lv.1 실버</span><i>·</i><span id="bnavExp">0 EXP</span><i>·</i><span id="bnavPt">0P</span><i>·</i><span>참여권 <b id="bnavTicket">0</b>장</span></div>
     <div class="bnav-tabs" role="tablist">
       <button type="button" class="bnav-t is-on" data-ctab="home" role="tab" aria-selected="true"><span class="bn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></span><span>홈</span></button>
       <button type="button" class="bnav-t" data-ctab="watch" role="tab" aria-selected="false"><span class="bn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span>관전</span></button>
@@ -5382,12 +5382,12 @@ function adminGateBodyHtml(){
     '</div>';
   }).join('');
   var jsonTxt = JSON.stringify(GATE_LOGS, null, 2);
-  return '<div class="a-sec-h"><b>법령·규제 자동 차단 게이트</b><span>예시 데이터</span></div>' +
+  return '<div class="a-sec-h"><b>법령·규제 자동 차단 게이트</b><span>체험용 예시 데이터 · 연동 전</span></div>' +
     '<p class="a-ai-sub">입찰 발송 직전 업종별 법령·자격·금액 한도를 동시 검증하고 감사 로그를 자동 기록해요 (미리보기 데모)</p>' +
     '<div class="a-ai-sum gate-kpi">' +
-      '<div><span>오늘 차단</span><b id="gateKpiBlock">' + k.block + '<small>건</small></b></div>' +
-      '<div><span>자동 치환</span><b id="gateKpiReplace">' + k.rep + '<small>건</small></b></div>' +
-      '<div><span>준법 통과율</span><b id="gateKpiPass">' + k.rate + '<small>%</small></b></div>' +
+      '<div><span>오늘 차단 (예시)</span><b id="gateKpiBlock">' + k.block + '<small>건</small></b></div>' +
+      '<div><span>자동 치환 (예시)</span><b id="gateKpiReplace">' + k.rep + '<small>건</small></b></div>' +
+      '<div><span>준법 통과율 (예시)</span><b id="gateKpiPass">' + k.rate + '<small>%</small></b></div>' +
     '</div>' +
     '<div class="gate-log-list" id="gateLogList">' + (rows.length ? list : '<p class="q-note">아직 기록된 준법 감사 로그가 없어요.</p>') + '</div>' +
     '<div class="gate-json-bar">' +
@@ -7563,7 +7563,7 @@ var state = {
   dispSel: 'sample',
   chat: null,
   myRequests: [],
-  favDeals: ['d2','d1'],
+  favDeals: [],
   recentItems: [ { type:'other', label:'도배·장판' }, { type:'cat', key:'interior' } ],
   chatHistory: [],
   privacy: { notify:true, marketing:false },
@@ -7576,9 +7576,9 @@ var state = {
     kccPledge:false, bidMemo:'', adCopy:'',
     month:{ wins:3, revenue:4260000 },
     history:[
-      { t:'오늘', kind:'bid', text:'견적 참여 — 아파트 30평대 · 인터넷·TV 500M', delta:'추가 비용 0원', cls:'' },
-      { t:'어제', kind:'win', text:'낙찰 — 강남 사무실 구내 랜공사 · 1,240,000원', delta:'낙찰', cls:'plus' },
-      { t:'12.19', kind:'sub', text:'스탠다드 멤버십 시작 — 월 99,000원 (VAT 별도)', delta:'구독 중', cls:'' }
+      { t:'오늘', kind:'bid', text:'[예시] 견적 참여 — 아파트 30평대 · 인터넷·TV 500M', delta:'추가 비용 0원', cls:'' },
+      { t:'어제', kind:'win', text:'[예시] 낙찰 — 강남 사무실 구내 랜공사 · 1,240,000원', delta:'낙찰', cls:'plus' },
+      { t:'12.19', kind:'sub', text:'[예시] 스탠다드 멤버십 시작 — 월 99,000원 (VAT 별도)', delta:'구독 중', cls:'' }
     ] },
   a: { logs:[
     { t:'방금', cls:'', text:'AI 매칭 — 전국 17개 시·도 · 250개 시·군·구에 아파트 30평대 · 인터넷·TV 500M 콜 발송' },
@@ -7660,7 +7660,7 @@ function jinsimVendorScore(id){
 }
 function jinsimBadgeHtml(score, prefix, extraCls, term){
   var j = jinsimInfo(score);
-  return '<span class="jsi-badge ' + j.key + (extraCls ? ' ' + extraCls : '') + '" data-jsi-score="' + j.score + '" data-jsi-band="' + j.key + '"><i></i>' + (prefix ? esc(prefix) + ' ' : '') + (term || '진심') + ' ' + j.score + '점 · ' + j.label + '</span>';
+  return '<span class="jsi-badge ' + j.key + (extraCls ? ' ' + extraCls : '') + '" data-jsi-score="' + j.score + '" data-jsi-band="' + j.key + '"><i></i>' + (prefix ? esc(prefix) + ' ' : '') + (term || '진심') + ' ' + j.score + '점 · ' + j.label + ' · 예시</span>';
 }
 function trustBadgeHtml(score, prefix, extraCls){ return jinsimBadgeHtml(score, prefix, extraCls, '신뢰'); }
 function jinsimDeduct(role, delta){
@@ -7684,7 +7684,7 @@ function mypageJinsimHtml(){
   return '<div class="jsi-mp jsi-mp-slim" id="myJinsim" data-jsi-score="' + j.score + '" data-jsi-band="' + j.key + '">' +
     '<div class="jsi-mp-row">' +
       '<b class="jsi-mp-t">진심 지수</b>' +
-      '<span class="jsi-mp-score ' + j.key + '">' + j.score + '점 · ' + esc(j.label) + '</span>' +
+      '<span class="jsi-mp-score ' + j.key + '">' + j.score + '점 · ' + esc(j.label) + ' · 예시</span>' +
       '<span class="jsi-mp-bar ' + j.key + '"><i style="width:' + j.pct + '%"></i></span>' +
       '<button type="button" class="jsi-mp-toggle" id="btnJsiToggle" data-jsi-toggle="1" aria-expanded="' + (open ? 'true' : 'false') + '"><b>' + (open ? '기준 접기' : '기준 · 정책 보기') + '</b><span>' + (open ? '▴' : '▾') + '</span></button>' +
     '</div>' +
@@ -7709,7 +7709,7 @@ function browseRangeOf(d, cat){
 }
 function intentChipsHtml(c){
   var cj = jinsimInfo(jinsimCustomerScore());
-  return '<p class="jsi-intent-note" id="jsiIntentNote">내 진심 지수 ' + cj.score + '점과 함께 업체에 전달돼요</p>';
+  return '<p class="jsi-intent-note" id="jsiIntentNote">내 진심 지수 ' + cj.score + '점(예시)과 함께 업체에 전달돼요</p>';
 }
 function browsePanelHtml(cat, d){
   var r = browseRangeOf(d, cat), pf = profileFor(cat);
@@ -7735,7 +7735,7 @@ function setIntent(intent, andGo){
 
 
 /* ================= 고객 게이미피케이션 · 관전 탭 · 하단 4탭 상태 ================= */
-state.player = { level:4, tier:'실버', nextTier:'골드', exp:850, baseExp:700, nextExp:1200, points:5000, tickets:1, priorityMatch:false };
+state.player = { level:1, tier:'실버', nextTier:'골드', exp:0, baseExp:0, nextExp:1200, points:0, tickets:0, priorityMatch:false };
 state.ctab = 'home';
 state.watch = null;
 state.moreTab = 'all';
@@ -7959,7 +7959,7 @@ function logHtml(isNew){
 }
 
 /* ================= home ================= */
-var CAT_HINT = { home:'인기 1위', wireless:'번호이동 인기', interior:'요즘 많이 찾아요', moving:'이번 주 인기', auto:'비교 견적 급증', fortune:'시즌 인기', wedding:'시즌 인기', startup:'창업 준비 인기' };
+var CAT_HINT = {}; /* 2027-01-01 v4 — 미사용 '인기 1위' 등 근거 없는 순위 문구 제거 */
 
 var CAT_TAG = { home:'3년 약정·월 요금', wireless:'선택약정·지원금 비교', interior:'부위별 정밀 설계', moving:'평수·동선 자동 계산', auto:'차종·부위별 견적', fortune:'고민별 맞춤 상담', wedding:'예식·스드메 설계', startup:'업종별 풀세트' };
 var CAT_IMG = { home:'cat-home.webp', wireless:'cat-wireless.webp', interior:'cat-interior.webp', moving:'cat-moving.webp', auto:'cat-auto.webp', fortune:'cat-fortune.webp', wedding:'cat-wedding.webp', startup:'cat-biz.webp' };
@@ -8646,10 +8646,10 @@ function regionMiniHtml(){
   var nWa = regionWaitingCount(d.region, d.district || '', d.zone || '');
   var label = d.district ? regionLabelOf(d.region, d.district, d.zone || '') : (d.region + ' 전체');
   return '<div class="rmm" id="regMini">' +
-    '<div class="rmm-tag"><i></i>LIVE 권역 레이더</div>' +
+    '<div class="rmm-tag"><i></i>권역 레이더</div>' +
     '<button type="button" class="rmm-big" data-regbig="1" aria-label="전체 지도 크게 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>전체 지도 크게</button>' +
     '<div class="rmm-map" id="regMiniMap">' + res.html + '</div>' +
-    '<div class="rmm-cap" id="regMiniCap">📍 <b>' + esc(label) + '</b> · 취급 업체 ' + nWa + '곳 대기 <small>(상세 주소 비공개 · 예시)</small></div>' +
+    '<div class="rmm-cap" id="regMiniCap">📍 <b>' + esc(label) + '</b> · 취급 업체 매칭 대기 <small>(상세 주소 비공개 · 예시)</small></div>' +
   '</div>';
 }
 function fitMiniCap(){
@@ -8674,7 +8674,7 @@ function regionBigMapHtml(){
     '<div class="regbig-h"><div><b>권역 레이더 지도</b><small>' + esc(label) + ' · 상세 주소·상호 비공개</small></div>' +
       '<button type="button" class="regbig-x" data-ms-close aria-label="닫기">' + I.x + '</button></div>' +
     '<div class="regbig-map">' + res.html + '</div>' +
-    '<div class="regbig-cap">📍 ' + esc(label) + ' · 취급 업체 ' + nWa + '곳 대기 (예시)</div>' +
+    '<div class="regbig-cap">📍 ' + esc(label) + ' · 취급 업체 매칭 대기 (예시)</div>' +
     (zones.length ? '<div class="regbig-chips">' + zones.map(function(z){ return '<button type="button" class="' + (d.zone === z ? 'is-on' : '') + '" data-rzone="' + esc(z) + '">' + esc(z) + '</button>'; }).join('') + '</div>' : '') +
   '</div>';
 }
@@ -9001,7 +9001,7 @@ function adminMapSvg(){
     body += leadH + pinH + lblH;
   }
   body += adminDealPinsHtml(vb, u);
-  return '<svg class="geo-svg a-map-svg" viewBox="' + vb.map(geoF).join(' ') + '" role="img" aria-label="본사 전국 실시간 거래 지도">' + geoDefs(uid, u) + defsExtra + body + '</svg>';
+  return '<svg class="geo-svg a-map-svg" viewBox="' + vb.map(geoF).join(' ') + '" role="img" aria-label="본사 전국 거래 예시 지도">' + geoDefs(uid, u) + defsExtra + body + '</svg>';
 }
 function adminMapHeadHtml(){
   var lvl = state.a.mapLevel || 'national', sido = state.a.mapSido || '', dist = state.a.mapDist || '';
@@ -9021,7 +9021,7 @@ function adminFeedHtml(){
   var list = state.a.liveDeals || [];
   var realN = list.filter(function(x){ return x.real; }).length;
   return '<div class="a-feed" id="adminFeed">' +
-    '<div class="a-feed-h"><b>실시간 거래 피드</b><span>실제 연동 <b>' + realN + '</b>건 · 전체 ' + list.length + '건</span></div>' +
+    '<div class="a-feed-h"><b>거래 피드 (예시)</b><span>실제 연동 <b>' + realN + '</b>건 · 예시 ' + list.length + '건</span></div>' +
     '<ol>' + list.slice(0, 40).map(function(d){
       return '<li class="k-' + d.kind + (d.real ? ' real' : '') + (d.id === state.a.freshId ? ' fresh' : '') + '" data-amap-deal="' + esc(d.id) + '">' +
         '<span class="fd-at">' + esc(d.at) + '</span>' +
@@ -10470,8 +10470,8 @@ function renderAuctionStep(){
         '<div class="wait-top"><span class="wait-chip" id="waitChip"><i></i>업체 확인 대기 중</span><span class="wait-kind" id="waitKind">' + esc(w.label) + '</span></div>' +
         '<div class="wait-clock-row"><div class="wait-clock-l"><small id="waitClockLbl">' + (w.fast ? '3분 집중 마감까지' : '3시간 가견적 마감까지') + '</small><b class="wait-clock" id="waitClock">' + waitFmt(Math.max(0, w.deadline - Date.now()), w.fast) + '</b></div>' +
           '<div class="wait-prog"><i id="waitProg" style="width:' + clamp((w.totalMs - Math.max(0, w.deadline - Date.now())) / w.totalMs * 100, 0, 100).toFixed(1) + '%"></i></div></div>' +
-        '<div class="wait-stats" id="waitStats"><span>발송 <b id="waitSent">' + w.sent + '</b>곳</span><i>·</i><span>열람 <b id="waitSeen">' + w.seen + '</b>곳</span><i>·</i><span>작성 중 <b id="waitWrite">' + w.writing + '</b>곳</span><i>·</i><span class="hot">도착 <b id="waitArr">' + arrivedN + '</b>/3건</span></div>' +
-        '<div class="wait-note">숫자는 업체가 콜을 열람·작성 중인 현황이에요 · 실제 견적은 업체가 확인 후 입찰서를 제출해야 도착합니다</div>' +
+        '<div class="wait-stats" id="waitStats"><span>발송 권역 <b id="waitSent">' + w.sent + '</b>곳</span><i>·</i><span>열람 <b id="waitSeen">' + w.seen + '</b>곳</span><i>·</i><span>작성 중 <b id="waitWrite">' + w.writing + '</b>곳</span><i>·</i><span class="hot">도착 <b id="waitArr">' + arrivedN + '</b>/3건</span></div>' +
+        '<div class="wait-note">발송 권역은 선택한 권역의 생활권 수예요 · 열람·작성 수는 실제 업체 연동 후 집계되고, 실제 견적은 업체가 확인 후 입찰서를 제출해야 도착합니다</div>' +
       '</div>' +
       (function(){
         var oqW = req.official || null;
@@ -10490,7 +10490,7 @@ function renderAuctionStep(){
   }
   var brief;
   if(c.started){
-    brief = '업체 확인 대기 중 · ' + (zoom ? locMain + ' ' + destCount + '곳' : '전국 17개 시·도 · 250개 시·군·구') + ' · 실제 견적은 업체가 확인 후 제출하면 도착해요';
+    brief = '업체 확인 대기 중 · ' + (zoom ? locMain + ' ' + destCount + '개 생활권' : '전국 17개 시·도 · 250개 시·군·구') + ' · 실제 견적은 업체가 확인 후 제출하면 도착해요';
   } else {
     brief = needRegion ? '방문 서비스 · 활동 권역을 선택해야 매칭할 수 있어요 (권역 미선택 시 전국 매칭 없음)' : ((zoom ? locMain + ' 우선 발송' : '전국 17개 시·도 · 250개 시·군·구 동시 매칭') + ' · ' + (req.official ? ('공식 기준 요금 참고 ' + officialMonthlyRangeTxt(req.official) + ' (' + EST_OFFICIAL_TERM + ' · ' + officialVatTxt(req.official) + ')') : (estMarketBriefFor(req) || EST_COLLECT_BADGE)) + (zoom ? ' · 상세 주소·상호 비공개' : ''));
   }
@@ -10517,7 +10517,7 @@ function renderAuctionStep(){
   '<div class="map-card">' +
     '<div class="map-top">' +
       '<span class="live-chip"><i></i>' + (c.started ? '업체 확인 대기' : '대기 중') + '</span>' +
-      '<span class="map-clock"><b id="radarCount">' + (c.started && w ? w.sent : '0') + '</b>곳 발송</span>' +
+      '<span class="map-clock"><b id="radarCount">' + (c.started && w ? w.sent : '0') + '</b>개 권역 발송</span>' +
     '</div>' +
     '<div class="map-loc-row">' +
       '<span class="map-loc"><b>📍 ' + esc(locMain) + '</b><small>' + esc(locSub) + '</small></span>' +
@@ -11305,7 +11305,7 @@ function getVendorCalls(){
   var live = (state.myRequests || []).filter(isSent).map(function(e){ return e.call; });
     var sample = { id:'c1', region:'[예시] 서울 송파', time:'방금 도착', title:'아파트 30평대 · 인터넷·TV 500M',
       tags:['아파트·주택','20~30평대','인터넷·TV 500M','3년 약정'], base:47300, official: telecomOfficialQuote({ dealId:'d1' }), catKey:'home', matchRegion:'서울' };
-  var other = { id:'c2', region:'서울 성동구 성수·용답 일대', time:'2분 전', title:'성수 카페 · 포스 설치',
+  var other = { id:'c2', region:'[예시] 서울 성동구 성수·용답 일대', time:'2분 전', title:'성수 카페 · 포스 설치',
     tags:['카페·음식점','20~30평','포스 1대','설치·세팅'], base:760000, catKey:'startup', matchRegion:'서울', regionLabel:'서울 성동구 성수·용답 일대' };
   return live.concat([sample, other]);
 }
@@ -11373,7 +11373,7 @@ function callHtml(call){
   var lockedByType = !vTelecom && telecomCall;
   var mixNote = vTelecom && !telecomCall && !isLanBuildCall(call);
   return '<article class="call" data-call="' + call.id + '" data-call-kind="' + (telecomCall ? 'telecom' : 'other') + '"' + (lockedByType ? ' data-vendor-locked="1"' : '') + '>' +
-    '<div class="call-top"><span class="call-live"><i></i>LIVE · ' + esc(call.region) + '</span><span class="call-time">' + esc(call.time) + '</span></div>' +
+    '<div class="call-top"><span class="call-live"><i></i>' + (/^live-/.test(String(call.id)) ? 'LIVE · ' : '예시 콜 · ') + esc(call.region) + '</span><span class="call-time">' + esc(call.time) + '</span></div>' +
     '<div class="call-jsi" data-call-jsi="' + call.id + '">' + jinsimBadgeHtml(jinsimCustomerScore(), '고객') + '<span class="jsi-trust">진성도 · ' + esc(jsiTrustLineFor(call)) + '</span></div>' +
     readinessChipsHtml(call, 'card') +
     '<h3 class="call-t">' + esc(call.title) + '</h3>' +
@@ -11498,10 +11498,10 @@ function renderVendor(){
       '<span class="act-delta ' + (h.cls || '') + '">' + esc(h.delta) + '</span></div>';
   }).join('');
   var reportHtml = '<div class="v-rep" id="vRepCard">' +
-    '<div class="act-head"><b>이번 달 수익 · 세금계산서</b><span>' + (new Date().getMonth() + 1) + '월 정산 리포트</span></div>' +
+    '<div class="act-head"><b>이번 달 수익 · 세금계산서</b><span>' + (new Date().getMonth() + 1) + '월 정산 리포트 · 체험용 예시</span></div>' +
     '<div class="v-rep-grid">' +
-      '<div><span>이번 달 낙찰</span><b>' + v.month.wins + '건</b></div>' +
-      '<div><span>예상 매출</span><b>' + won(v.month.revenue) + '원</b></div>' +
+      '<div><span>이번 달 낙찰 (예시)</span><b>' + v.month.wins + '건</b></div>' +
+      '<div><span>예상 매출 (예시)</span><b>' + won(v.month.revenue) + '원</b></div>' +
       '<div><span>내 구독료</span><b>' + won(myPlan.price) + '원</b></div>' +
       '<div><span>계약 수수료</span><b>0원</b></div>' +
     '</div>' +
@@ -11521,7 +11521,7 @@ function renderVendor(){
     '<button type="button" class="v-sum' + (vNewN ? ' is-hi' : '') + '" data-vsum="new" aria-label="신규 요청 ' + vNewN + '건 · 입찰 전"><span>신규</span><b>' + vNewN + '<small>건</small></b></button>' +
     '<button type="button" class="v-sum" data-vsum="mine" aria-label="내 진행 입찰 ' + vBidsN + '건"><span>입찰</span><b>' + vBidsN + '<small>건</small></b></button>' +
     '<button type="button" class="v-sum' + (vConfirmN ? ' is-hi' : '') + '" data-vsum="contract" aria-label="선정·계약 ' + vConfirmN + '건"><span>선정</span><b>' + vConfirmN + '<small>건</small></b></button>' +
-    '<button type="button" class="v-sum" data-vsum="sub" aria-label="구독 잔여일 ' + vSubLeft + '일 · ' + esc(myPlan.shortName) + '"><span>구독</span><b>D-' + vSubLeft + '</b></button>' +
+    '<button type="button" class="v-sum" data-vsum="sub" aria-label="구독 잔여일 D-' + vSubLeft + ' (예시) · ' + esc(myPlan.shortName) + '"><span>구독</span><b>D-' + vSubLeft + '</b></button>' +
   '</div>';
   var vCallChips = [['all','전체'],['new','입찰 전'],['mine','내 입찰'],['matched','조건 일치']].map(function(cf){
     var n = cf[0] === 'all' ? calls.length : (cf[0] === 'new' ? vNewN : (cf[0] === 'mine' ? vBidsN : vMatchedN));
@@ -11582,8 +11582,9 @@ function renderVendor(){
     vTabsHtml +
   '</div>' +
   vSumHtml +
+  '<p class="q-note" id="vDemoNote" style="margin:8px 2px 0">체험용 미리보기 화면 — 구독·실적·신뢰 지수·콜 목록은 예시 데이터이며, 정식 오픈 후 실제 계정 데이터로 표시돼요.</p>' +
   '<div class="v-tabp" data-vpanel="calls"' + (vtab === 'calls' ? '' : ' hidden') + '>' +
-    '<div class="v-sec-h"><h2>도착한 콜</h2><span>' + calls.length + '건 · 내 조건 일치 ' + vMatchedN + '건' + (passedN ? ' · 패스 ' + passedN + '건' : '') + '</span></div>' +
+    '<div class="v-sec-h"><h2>도착한 콜</h2><span>' + calls.length + '건 · 내 조건 일치 ' + vMatchedN + '건' + (passedN ? ' · 패스 ' + passedN + '건' : '') + ' · 체험용 예시</span></div>' +
     '<div class="v-callchips" role="group" aria-label="콜 목록 필터">' + vCallChips + '</div>' +
     '<div class="v-calls">' + (visCalls.length ? visCalls.map(callHtml).join('') : '<p class="q-note">' + (calls.length ? '이 조건에 맞는 콜이 없어요. 필터를 바꿔 보세요.' : '남은 콜이 없어요. 새 콜이 도착하면 알림으로 알려드려요.') + '</p>') + '</div>' +
     '<p class="q-note v-wait-note">대기 안내 — 새 콜은 실시간으로 이곳에 도착하고, 조건에 맞는 콜은 알림으로 먼저 알려드려요.</p>' +
@@ -12602,18 +12603,18 @@ function renderAdmin(){
   var todayAmt = todayT * 9900 + todayL * 59000 + todayS * 99000 + todayP * 159000;
   var todayN = todayT + todayL + todayS + todayP;
   var revHtml = '<div class="a-rev">' +
-    '<div class="a-sec-h"><b>매출 · 결제 정산</b><span>이번 달 · 무제한 입찰 · 계약 수수료 0원</span></div>' +
+    '<div class="a-sec-h"><b>매출 · 결제 정산</b><span>이번 달 · 무제한 입찰 · 계약 수수료 0원 · [연동 전 예시]</span></div>' +
     '<div class="a-rev-grid">' +
-      '<div class="r-card gold"><span>이번 달 구독 매출</span><b id="adminSubMonth">' + won(subAmt) + '<small>원</small></b><em>라이트 ' + subLight + ' · 스탠다드 ' + subStd + ' · 프로 ' + subPro + '곳</em></div>' +
-      '<div class="r-card"><span>라이트 구독 (월 59,000원)</span><b id="adminSubLight">' + won(subLightAmt) + '<small>원</small></b><em>' + subLight + '곳 · VAT 별도</em></div>' +
-      '<div class="r-card"><span>스탠다드 구독 (월 99,000원 · 주력)</span><b id="adminSubStandard">' + won(subStdAmt) + '<small>원</small></b><em>' + subStd + '곳 · VAT 별도</em></div>' +
-      '<div class="r-card"><span>프로 구독 (월 159,000원)</span><b id="adminSubPro">' + won(subProAmt) + '<small>원</small></b><em>' + subPro + '곳 · VAT 별도</em></div>' +
-      '<div class="r-card"><span>맛보기 (최초 1회 · 9,900원)</span><b id="adminSubTaste">' + won(tasteAmt) + '<small>원</small></b><em>' + tasteN + '건 · 첫 견적 체험</em></div>' +
-      '<div class="r-card"><span>오늘 신규 구독</span><b id="adminSubToday">' + won(todayAmt) + '<small>원</small></b><em>' + todayN + '건 · 맛보기 ' + todayT + ' · 라이트 ' + todayL + ' · 스탠다드 ' + todayS + ' · 프로 ' + todayP + '</em></div>' +
-      '<div class="r-card"><span>지역 후원사 수익</span><b>' + won(rev.boost) + '<small>원</small></b><em>이번 달 · 비교표 밖 지면</em></div>' +
-      '<div class="r-card"><span>통신 정산 현황</span><b>' + won(rev.telecom) + '<small>원</small></b><em>정산 대기 ' + rev.telecomPending + '건</em></div>' +
-      '<div class="r-card"><span>광고판 수익 (주간)</span><b>' + won(rev.adRevenue) + '<small>원</small></b><em>노출 ' + onSlots.length + ' · 승인 대기 ' + reviewCount + '</em></div>' +
-      '<div class="r-card"><span>정산 확정 금액</span><b id="adminSettled">' + won(rev.settled) + '<small>원</small></b><em>정산 대기 ' + pendSet + ' · 환불 대기 ' + pendRef + '</em></div>' +
+      '<div class="r-card gold"><span>이번 달 구독 매출 (예시)</span><b id="adminSubMonth">' + won(subAmt) + '<small>원</small></b><em>라이트 ' + subLight + ' · 스탠다드 ' + subStd + ' · 프로 ' + subPro + '곳</em></div>' +
+      '<div class="r-card"><span>라이트 구독 (월 59,000원) (예시)</span><b id="adminSubLight">' + won(subLightAmt) + '<small>원</small></b><em>' + subLight + '곳 · VAT 별도</em></div>' +
+      '<div class="r-card"><span>스탠다드 구독 (월 99,000원 · 주력) (예시)</span><b id="adminSubStandard">' + won(subStdAmt) + '<small>원</small></b><em>' + subStd + '곳 · VAT 별도</em></div>' +
+      '<div class="r-card"><span>프로 구독 (월 159,000원) (예시)</span><b id="adminSubPro">' + won(subProAmt) + '<small>원</small></b><em>' + subPro + '곳 · VAT 별도</em></div>' +
+      '<div class="r-card"><span>맛보기 (최초 1회 · 9,900원) (예시)</span><b id="adminSubTaste">' + won(tasteAmt) + '<small>원</small></b><em>' + tasteN + '건 · 첫 견적 체험</em></div>' +
+      '<div class="r-card"><span>오늘 신규 구독 (예시)</span><b id="adminSubToday">' + won(todayAmt) + '<small>원</small></b><em>' + todayN + '건 · 맛보기 ' + todayT + ' · 라이트 ' + todayL + ' · 스탠다드 ' + todayS + ' · 프로 ' + todayP + '</em></div>' +
+      '<div class="r-card"><span>지역 후원사 수익 (예시)</span><b>' + won(rev.boost) + '<small>원</small></b><em>이번 달 · 비교표 밖 지면</em></div>' +
+      '<div class="r-card"><span>통신 정산 현황 (예시)</span><b>' + won(rev.telecom) + '<small>원</small></b><em>정산 대기 ' + rev.telecomPending + '건</em></div>' +
+      '<div class="r-card"><span>광고판 수익 (주간) (예시)</span><b>' + won(rev.adRevenue) + '<small>원</small></b><em>노출 ' + onSlots.length + ' · 승인 대기 ' + reviewCount + '</em></div>' +
+      '<div class="r-card"><span>정산 확정 금액 (예시)</span><b id="adminSettled">' + won(rev.settled) + '<small>원</small></b><em>정산 대기 ' + pendSet + ' · 환불 대기 ' + pendRef + '</em></div>' +
     '</div>' +
   '</div>';
   var pendV = state.a.vendors.filter(function(v){ return v.status === 'pending'; }).length;
@@ -12636,10 +12637,10 @@ function renderAdmin(){
   var blockedFalse = 11 + state.a.incidents.filter(function(x){ return x.kind === 'false'; }).length;
   var blockedIllegal = 4 + state.a.incidents.filter(function(x){ return x.kind === 'illegal'; }).length;
   var statsHtml = '<div class="a-stats" id="adminStats">' +
-    '<div class="a-sec-h"><b>품목 · 지역별 거래 통계</b><span>이번 달</span></div>' +
+    '<div class="a-sec-h"><b>품목 · 지역별 거래 통계</b><span>이번 달 · [연동 전 예시]</span></div>' +
     '<div class="a-stat-grid">' +
-      '<div class="a-chart"><span class="a-chart-t">품목별 수요 비중</span>' + itemBarChart() + '</div>' +
-      '<div class="a-chart"><span class="a-chart-t">지역별 거래 Top 5</span>' + regionBarChart() + '</div>' +
+      '<div class="a-chart"><span class="a-chart-t">품목별 수요 비중 (예시)</span>' + itemBarChart() + '</div>' +
+      '<div class="a-chart"><span class="a-chart-t">지역별 거래 Top 5 (예시)</span>' + regionBarChart() + '</div>' +
     '</div>' +
   '</div>';
   var incF = state.a.incFilter || 'all';
@@ -12647,7 +12648,7 @@ function renderAdmin(){
   var incDirN = state.a.incidents.length - incKccN;
   var incChip = function(key, label, n){ return '<button type="button" class="inc-chip' + (incF === key ? ' is-on' : '') + '" data-incc="' + key + '" aria-pressed="' + (incF === key ? 'true' : 'false') + '">' + label + ' <b data-inc-count="' + key + '">' + n + '</b></button>'; };
   var incHtml = '<div class="a-inc" id="adminInc">' +
-    '<div class="a-sec-h"><b>직거래·허위·경품고시제 적발 로그</b><span>' + state.a.incidents.length + '건</span></div>' +
+    '<div class="a-sec-h"><b>직거래·허위·경품고시제 적발 로그</b><span>체험용 예시 · ' + state.a.incidents.length + '건</span></div>' +
     '<div class="inc-chips" role="group" aria-label="적발 유형 필터">' + incChip('all', '전체', state.a.incidents.length) + incChip('direct', '직거래·허위·불법', incDirN) + incChip('kcc', '경품고시제 위반 차단', incKccN) + '</div>' +
     admSearchHtml('inc', '적발 로그 검색 — 배지·제목·규칙') +
     '<div id="adminIncList">' + incListHtml() + '</div>' +
@@ -12663,7 +12664,7 @@ function renderAdmin(){
       '<button type="button" class="sw' + (pol.maskOn ? ' is-on' : '') + '" role="switch" aria-checked="' + (pol.maskOn ? 'true' : 'false') + '" aria-label="직거래 자동 마스킹" data-polswitch="maskOn"></button></div>' +
     '<div class="st-row"><div class="st-mid"><b>경품고시제 위반 자동 차단</b><small>ON · 안심 채팅·입찰 메모·광고 문구에서 초과 사은품·페이백·위약금 대납 표현 차단 · 지금까지 <span id="adminKccCount">' + state.a.incidents.filter(function(x){ return x.kind === 'kcc'; }).length + '</span>건</small></div>' +
       '<span class="ad-st on">ON</span></div>' +
-    '<div class="st-row" id="adminJinsimRow"><div class="st-mid"><b>고객 진심 지수 · 업체 신뢰 지수</b><small>쌍방 신뢰 표시제 · 80~100 매우 높음 · 60~79 보통 · 0~59 주의 · 확인 항목 기준 표시 · 현재 고객 진심 ' + jinsimCustomerScore() + '점 / 업체 신뢰 ' + jinsimVendorScore('v1') + '점 · 구독 미사용 7일 이내 100% 환불 · 시세만 보기는 업체 콜 미발송</small></div>' +
+    '<div class="st-row" id="adminJinsimRow"><div class="st-mid"><b>고객 진심 지수 · 업체 신뢰 지수</b><small>쌍방 신뢰 표시제 · 80~100 매우 높음 · 60~79 보통 · 0~59 주의 · 확인 항목 기준 표시 · 현재 고객 진심 ' + jinsimCustomerScore() + '점 / 업체 신뢰 ' + jinsimVendorScore('v1') + '점(예시) · 구독 미사용 7일 이내 100% 환불 · 시세만 보기는 업체 콜 미발송</small></div>' +
       '<span class="ad-st on">운영 중</span></div>' +
     '<p class="q-note">변경한 정책은 고객 경매·업체 입찰·안심 채팅 로직에 즉시 반영됩니다.</p>' +
   '</div>';
@@ -12690,33 +12691,34 @@ function renderAdmin(){
   '<div class="a-sticky" id="aSticky">' +
     '<div class="a-topline">' +
       '<div class="a-head">' +
-        '<span class="a-k">실시간 관제 (예시)</span>' +
+        '<span class="a-k">관리자 미리보기 · 연동 전 예시</span>' +
         '<h2>AI가 스스로 운영합니다</h2>' +
-        '<span class="a-date">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + wd + '요일 · 실시간</span>' +
+        '<span class="a-date">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + wd + '요일 · 실제 DB 연동 전</span>' +
       '</div>' +
       '<div class="home-util"><button type="button" class="bell-btn' + (unreadCount('admin') ? '' : ' zero') + '" data-bell="admin">🔔 알림 <b data-bell-count="admin">' + unreadCount('admin') + '</b></button></div>' +
     '</div>' +
     '<div class="a-metrics">' +
-      '<div class="m"><span>실시간 거래</span><b>128<small>건</small></b><em>+12 · 오늘 (예시)</em></div>' +
-      '<div class="m"><span>구독 매출</span><b>' + won(Math.round(subAmt / 10000)) + '<small>만원</small></b><em>이번 달 · 정규 ' + (subLight + subStd + subPro) + '곳</em></div>' +
-      '<div class="m warn"><span>차단·적발</span><b>' + (blockedFalse + blockedIllegal) + '<small>건</small></b><em>허위 ' + blockedFalse + ' · 불법 ' + blockedIllegal + '</em></div>' +
-      '<div class="m mint"><span>대기 심사·정리</span><b id="adminWaitCount">' + (pendV + openDisp + dormWait) + '<small>건</small></b><em>심사 ' + pendV + ' · 분쟁 <span id="adminDisputeCount">' + openDisp + '건</span> · 정리 ' + dormWait + '</em></div>' +
+      '<div class="m"><span>실시간 거래</span><b>—</b><em>집계 전 · DB 연동 후 표시</em></div>' +
+      '<div class="m"><span>구독 매출</span><b>' + won(Math.round(subAmt / 10000)) + '<small>만원</small></b><em>[연동 전 예시] 이번 달 · 정규 ' + (subLight + subStd + subPro) + '곳</em></div>' +
+      '<div class="m warn"><span>차단·적발</span><b>' + (blockedFalse + blockedIllegal) + '<small>건</small></b><em>[연동 전 예시] 허위 ' + blockedFalse + ' · 불법 ' + blockedIllegal + '</em></div>' +
+      '<div class="m mint"><span>대기 심사·정리</span><b id="adminWaitCount">' + (pendV + openDisp + dormWait) + '<small>건</small></b><em>[연동 전 예시] 심사 ' + pendV + ' · 분쟁 <span id="adminDisputeCount">' + openDisp + '건</span> · 정리 ' + dormWait + '</em></div>' +
     '</div>' +
     aTabsHtml +
     aSumHtml +
   '</div>' +
+  '<div class="a-dbnote" id="adminDemoBanner" style="margin:8px 2px 0">[연동 전 예시] 이 화면의 거래·매출·회원·계약·적발 수치는 실제 DB 집계가 아닌 미리보기 예시값이에요.</div>' +
   '<div class="a-broker-note" id="adminBrokerNote">' + I.shield + '<span><b>본사는 계약 당사자가 아닙니다.</b> 거래 중개 모니터링 · 입찰 조건 기록 확인 · 분쟁 기록 보관만 담당합니다.</span></div>' +
   '<div class="a-tabp" data-apanel="map"' + (atab === 'map' ? '' : ' hidden') + '>' +
     '<div class="a-cols">' +
       '<div class="a-map-card" id="adminMapCard">' +
-        '<div class="a-map-head"><b>전국 실시간 거래 (예시)</b><span class="live-chip"><i></i>LIVE · 예시</span></div>' +
+        '<div class="a-map-head"><b>전국 거래 지도 (예시)</b><span class="live-chip"><i></i>체험용 예시</span></div>' +
         adminMapHeadHtml() +
         '<div class="a-map" id="adminMap">' + adminMapSvg() + '</div>' +
         '<div class="a-ticker"><i></i><span id="adminTicker">' + esc(adminTickerText()) + '</span></div>' +
         adminFeedHtml() +
       '</div>' +
       '<div class="a-timeline">' +
-        '<div class="a-sec-h"><b>AI 실시간 처리</b><span>자동</span></div>' +
+        '<div class="a-sec-h"><b>AI 처리 로그</b><span>체험용 예시 · 자동</span></div>' +
         admToolbarHtml('log', '로그 검색 — 키워드', admLogCounts()) +
         '<ol class="a-log" id="adminLog">' + logHtml(false) + '</ol>' +
       '</div>' +
@@ -12736,17 +12738,7 @@ function renderAdmin(){
 }
 
 var tickerIdx = 0;
-setInterval(function(){
-  if(state.role !== 'admin') return;
-  var list = (state.a && state.a.liveDeals) || [];
-  if(!list.length) return;
-  var ev = list[tickerIdx % Math.min(list.length, 8)];
-  tickerIdx++;
-  var tk = document.getElementById('adminTicker');
-  if(tk) tk.textContent = (ev.real ? '[실제 연동] ' : '[예시] ') + ev.regionLabel + ' · ' + ev.title + ' · ' + ev.status;
-  var pin = document.querySelector('#adminMap [data-amap-pin="' + ev.id + '"]');
-  if(pin){ pin.classList.add('hit'); setTimeout(function(){ pin.classList.remove('hit'); }, 1000); }
-}, 1900);
+/* 2027-01-01 v4 — 가짜 실시간 티커 자동 순환(1.9초) 정지: 예시 이벤트를 실시간처럼 돌리지 않음 */
 
 /* ================= notifications ================= */
 var notifSeq = 0;
@@ -13206,7 +13198,7 @@ function homeLiveMapSvg(){
       '<circle class="hm-core" cx="' + geoF(p[0]) + '" cy="' + geoF(p[1]) + '" r="' + geoF((hot ? 3.6 : 2.8) * u) + '"/>' +
     '</g>';
   });
-  return '<svg class="hm-svg" viewBox="' + vb.join(' ') + '" role="img" aria-label="전국 실시간 매칭 지도">' + _hmapStatic + pins + '</svg>';
+  return '<svg class="hm-svg" viewBox="' + vb.join(' ') + '" role="img" aria-label="전국 매칭 예시 지도">' + _hmapStatic + pins + '</svg>';
 }
 function homeFeedShortRegion(d){
   var sido = String(d.sido || '').trim(), di = String(d.district || '').trim();
@@ -13274,7 +13266,8 @@ function homeFeedOnLive(d){
 }
 function initHomeFeed(){
   renderHomeFeed();
-  if(!state.homeFeed.timer){ state.homeFeed.timer = setInterval(homeFeedTick, 4600); }
+  /* 2027-01-01 v4 — 가짜 실시간 롤링(4.6초 자동 순환) 정지: 예시 피드는 고정 표시하고 실제 이벤트가 생길 때만 갱신 */
+  if(!state.homeFeed.timer){ state.homeFeed.timer = 1; }
 }
 
 /* ================= admin · incident detail ================= */
@@ -13292,7 +13285,7 @@ function incidentSheetHtml(id){
       (inc.who ? '<div class="inc-kv"><span>발생 경로</span><b>' + esc(inc.who) + '</b></div>' : '') +
       '<div class="inc-kv"><span>처리 결과</span><b>' + esc(inc.result) + '</b></div>' +
     '</div>' +
-    '<p class="q-note" style="margin-top:12px">모든 차단·마스킹 기록은 AI 실시간 처리 타임라인에도 남고, 고객·업체 어느 쪽도 원문을 볼 수 없습니다.</p>';
+    '<p class="q-note" style="margin-top:12px">모든 차단·마스킹 기록은 AI 처리 로그에도 남고, 고객·업체 어느 쪽도 원문을 볼 수 없습니다.</p>';
 }
 
 /* ================= vendor · match filter sheet ================= */
@@ -14799,16 +14792,7 @@ function tickWait(now){
   if(ck) ck.textContent = waitFmt(remain, w.fast);
   var pr = document.getElementById('waitProg');
   if(pr) pr.style.width = clamp(elapsed / total * 100, 0, 100).toFixed(1) + '%';
-  var elSec = elapsed / 1000;
-  var seenTarget = Math.max(1, Math.ceil(w.sent * 0.62));
-  var seen = Math.min(w.sent, Math.max(w.seen, Math.min(seenTarget, Math.floor(elSec / 2.2) + 1)));
-  var writeTarget = Math.max(1, Math.ceil(seen * 0.42));
-  var writing = Math.min(seen, Math.max(w.writing, Math.min(writeTarget, Math.floor(Math.max(0, elSec - 3) / 2.8))));
-  if(seen !== w.seen || writing !== w.writing){
-    w.seen = seen; w.writing = writing;
-    var e1 = document.getElementById('waitSeen'); if(e1) e1.textContent = String(seen);
-    var e2 = document.getElementById('waitWrite'); if(e2) e2.textContent = String(writing);
-  }
+  /* 2027-01-01 v4 — 가짜 실시간 '열람·작성 중' 자동 증가 정지: 실제 업체 연동 전에는 0으로 유지 */
   if(!w.expanded && elapsed >= total * 0.5 && waitArrivedCount() < 3) expandWait(true);
   if(remain <= 0 && !w.expired){
     w.expired = true;
@@ -14962,7 +14946,7 @@ function hoguHtml(){
     '<button type="button" class="hg-judge" id="hgJudgeBtn">AI 판독하기 · 공식 기준·시세 비교</button>' +
     resHtml +
   '</div>' +
-  '<div class="hg-feed-h"><b>이웃 실시간 투표 (예시)</b><span>버튼을 누르면 참여 +10P</span></div>' +
+  '<div class="hg-feed-h"><b>이웃 투표 (체험용 예시)</b><span>버튼을 누르면 참여 +10P</span></div>' +
   '<div class="hg-feed" id="hgFeed">' + feedHtml + '</div>';
 }
 function hoguVote(id, kind){
@@ -15219,7 +15203,7 @@ function renderPlay(){
   var el = document.getElementById('cPlay'); if(!el) return;
   var tab = state.playTab || 'receipt';
   var head = '<div class="pl-head"><div><h2>놀이터</h2><span class="live-chip"><i></i>참여 +10P</span></div>' +
-    '<p class="pl-sub">AI 호구 판독기 · 실시간 경매 관전 · 내 방 AI 가상 변신</p>' +
+    '<p class="pl-sub">AI 호구 판독기 · 경매 관전 · 내 방 AI 가상 변신</p>' +
     '<div class="pl-switch" role="tablist" aria-label="놀이터 메뉴">' +
       '<button type="button" class="pl-sw' + (tab === 'receipt' ? ' is-on' : '') + '" data-playtab="receipt" role="tab" aria-selected="' + (tab === 'receipt') + '">호구 판독기</button>' +
       '<button type="button" class="pl-sw' + (tab === 'transform' ? ' is-on' : '') + '" data-playtab="transform" role="tab" aria-selected="' + (tab === 'transform') + '">AI 가상 변신</button>' +
