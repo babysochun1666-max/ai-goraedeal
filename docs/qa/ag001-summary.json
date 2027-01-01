@@ -1,0 +1,214 @@
+{
+ "issue": 1,
+ "task": "AG-001",
+ "role": "유태현 플랫폼개발팀장 (Pickle)",
+ "date_kst": "2027-01-02",
+ "base_branch": "dev",
+ "base_commit": "1e071a99c4fc41acb4b23a3f7f9eb8a726a9091b",
+ "work_branch": "feat/ag-001-search-qa",
+ "viewports": {
+  "pc": "1280x800",
+  "mobile": "390x844"
+ },
+ "runs": {
+  "before-mobile": {
+   "md5": "1bc6e821843b66640432c246ff82fc33",
+   "bytes": 2238094,
+   "passed": 51,
+   "failed": 2,
+   "total": 53,
+   "failed_items": [
+    "모바일 390x844 · 검색 예시 키워드(placeholder+빈 결과 안내) 전부 실제 검색 ≥1건",
+    "모바일 390x844 · 제외 업종이 검색 예시 문구에 없음 (세무·법률·노무·대출 등)"
+   ],
+   "example_keywords": {
+    "placeholder": "어떤 견적이 필요하세요? 예) 도배, 블랙박스, 세무, 사주",
+    "placeholder_kw": [
+     "도배",
+     "블랙박스",
+     "세무",
+     "사주"
+    ],
+    "empty": "검색 결과가 없어요.\n예) 도배 · 블랙박스 · 세무 · 사주 · 간판",
+    "empty_kw": [
+     "도배",
+     "블랙박스",
+     "세무",
+     "사주",
+     "간판"
+    ],
+    "counts": {
+     "도배": 1,
+     "블랙박스": 1,
+     "세무": 0,
+     "사주": 2,
+     "간판": 3
+    }
+   },
+   "excluded_in_examples": {
+    "found": [
+     "세무"
+    ],
+    "counts": {
+     "세무": 0,
+     "법률": 0,
+     "변호사": 0,
+     "노무": 0,
+     "대출": 0,
+     "도박": 0,
+     "성인": 1
+    }
+   }
+  },
+  "before-pc": {
+   "md5": "1bc6e821843b66640432c246ff82fc33",
+   "bytes": 2238094,
+   "passed": 51,
+   "failed": 2,
+   "total": 53,
+   "failed_items": [
+    "PC 1280x800 · 검색 예시 키워드(placeholder+빈 결과 안내) 전부 실제 검색 ≥1건",
+    "PC 1280x800 · 제외 업종이 검색 예시 문구에 없음 (세무·법률·노무·대출 등)"
+   ],
+   "example_keywords": {
+    "placeholder": "어떤 견적이 필요하세요? 예) 도배, 블랙박스, 세무, 사주",
+    "placeholder_kw": [
+     "도배",
+     "블랙박스",
+     "세무",
+     "사주"
+    ],
+    "empty": "검색 결과가 없어요.\n예) 도배 · 블랙박스 · 세무 · 사주 · 간판",
+    "empty_kw": [
+     "도배",
+     "블랙박스",
+     "세무",
+     "사주",
+     "간판"
+    ],
+    "counts": {
+     "도배": 1,
+     "블랙박스": 1,
+     "세무": 0,
+     "사주": 2,
+     "간판": 3
+    }
+   },
+   "excluded_in_examples": {
+    "found": [
+     "세무"
+    ],
+    "counts": {
+     "세무": 0,
+     "법률": 0,
+     "변호사": 0,
+     "노무": 0,
+     "대출": 0,
+     "도박": 0,
+     "성인": 1
+    }
+   }
+  },
+  "after-mobile": {
+   "md5": "bf3481d2fbdff90691fa841bb67d8d64",
+   "bytes": 2238097,
+   "passed": 53,
+   "failed": 0,
+   "total": 53,
+   "failed_items": [],
+   "example_keywords": {
+    "placeholder": "어떤 견적이 필요하세요? 예) 도배, 블랙박스, 사주, 간판",
+    "placeholder_kw": [
+     "도배",
+     "블랙박스",
+     "사주",
+     "간판"
+    ],
+    "empty": "검색 결과가 없어요.\n예) 도배 · 블랙박스 · 사주 · 간판 · 에어컨",
+    "empty_kw": [
+     "도배",
+     "블랙박스",
+     "사주",
+     "간판",
+     "에어컨"
+    ],
+    "counts": {
+     "도배": 1,
+     "블랙박스": 1,
+     "사주": 2,
+     "간판": 3,
+     "에어컨": 3
+    }
+   },
+   "excluded_in_examples": {
+    "found": [],
+    "counts": {
+     "세무": 0,
+     "법률": 0,
+     "변호사": 0,
+     "노무": 0,
+     "대출": 0,
+     "도박": 0,
+     "성인": 1
+    }
+   }
+  },
+  "after-pc": {
+   "md5": "bf3481d2fbdff90691fa841bb67d8d64",
+   "bytes": 2238097,
+   "passed": 53,
+   "failed": 0,
+   "total": 53,
+   "failed_items": [],
+   "example_keywords": {
+    "placeholder": "어떤 견적이 필요하세요? 예) 도배, 블랙박스, 사주, 간판",
+    "placeholder_kw": [
+     "도배",
+     "블랙박스",
+     "사주",
+     "간판"
+    ],
+    "empty": "검색 결과가 없어요.\n예) 도배 · 블랙박스 · 사주 · 간판 · 에어컨",
+    "empty_kw": [
+     "도배",
+     "블랙박스",
+     "사주",
+     "간판",
+     "에어컨"
+    ],
+    "counts": {
+     "도배": 1,
+     "블랙박스": 1,
+     "사주": 2,
+     "간판": 3,
+     "에어컨": 3
+    }
+   },
+   "excluded_in_examples": {
+    "found": [],
+    "counts": {
+     "세무": 0,
+     "법률": 0,
+     "변호사": 0,
+     "노무": 0,
+     "대출": 0,
+     "도박": 0,
+     "성인": 1
+    }
+   }
+  }
+ },
+ "design_fingerprint_identical_before_after": true,
+ "totals": {
+  "before": {
+   "total": 106,
+   "passed": 102,
+   "failed": 4
+  },
+  "after": {
+   "total": 106,
+   "passed": 106,
+   "failed": 0
+  }
+ }
+}

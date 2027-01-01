@@ -4635,7 +4635,7 @@ body[data-role="customer"] #cHome .cats#cats6 .cat.cat-all.cat-all .cat-all-tx s
   <div class="cs-body" id="catScroll">
     <div class="more-search" id="moreSearchWrap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-      <input type="search" id="moreSearch" placeholder="어떤 견적이 필요하세요? 예) 도배, 블랙박스, 세무, 사주" aria-label="견적 검색" autocomplete="off">
+      <input type="search" id="moreSearch" placeholder="어떤 견적이 필요하세요? 예) 도배, 블랙박스, 사주, 간판" aria-label="견적 검색" autocomplete="off">
       <button type="button" id="moreSearchClear">지우기</button>
     </div>
     <div class="cs-tabs" id="moreTabs" role="tablist" aria-label="분야 선택"></div>
@@ -8079,7 +8079,7 @@ function renderMore(){
       '<div class="mg-h"><i></i><b>' + esc(g.name) + '</b><span>' + items.length + '가지</span></div>' +
       '<div class="mg-grid">' + items.map(function(o){ return moreItemCardHtml(g, o); }).join('') + '</div></section>';
   });
-  body.innerHTML = html || '<div class="cs-empty">검색 결과가 없어요.<br>예) 도배 · 블랙박스 · 세무 · 사주 · 간판</div>';
+  body.innerHTML = html || '<div class="cs-empty">검색 결과가 없어요.<br>예) 도배 · 블랙박스 · 사주 · 간판 · 에어컨</div>';
   if(hit){
     if(ql) hit.textContent = '검색 결과 ' + found + '개 · "' + q + '"';
     else if(tab === 'all') hit.textContent = OTHER_GROUPS.length + '개 분야 · ' + totalItems + '가지 견적 · 품목을 누르면 AI가 조건을 설계해요';
