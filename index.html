@@ -4829,6 +4829,8 @@ function telecomOfficialQuote(cat){
   if(!cat) return null;
   var CAR = ['lg','sk','kt'], CARNAME = { lg:'LG U+', sk:'SK', kt:'KT' };
   var TEL = { 0:'', 1:'kt', 2:'sk', 3:'lg' };
+  var fc = (typeof state !== 'undefined' && state && state.c && state.c.facts && state.c.facts.kind === 'telecom') ? sanitizeFactsForCat(cat, state.c.facts) : null;
+  function factSpeedKey(sp){ return /^1G|2\.5G|5G|10G/.test(String(sp || '').toUpperCase()) ? '1G' : (/^100M/.test(String(sp || '').toUpperCase()) ? '100M' : '500M'); }
   /* 오늘의 AI 특가 d1(인터넷·TV 500M) — 가정용 500M 인터넷+TV 고급·셋톱 공식가로 대조 */
   if(cat.dealId === 'd1' && cat.schema !== 'home'){
     var arrD = CAR.map(function(k){ return OFFICIAL_TELECOM.home[k].tv['500M'].basic; });
@@ -4842,19 +4844,30 @@ function telecomOfficialQuote(cat){
   var opts = {};
   try{ opts = designOptsFor(cat) || {}; }catch(e){ opts = {}; }
   if(idx === 0){
+    if(fc && fc.tvs === 0) return null;   /* TV 미포함 조건에는 결합 상품 요금을 붙이지 않음 */
     var sp = ['100M','500M','1G'][opts.inSpeed != null ? opts.inSpeed : 1] || '500M';
+    if(fc && fc.speed) sp = factSpeedKey(fc.speed);
     var gk = ['value','basic','premium'][opts.inTv != null ? opts.inTv : 1] || 'basic';
     var gN = ['기본 TV','고급·셋톱','프리미엄·UHD'][opts.inTv != null ? opts.inTv : 1] || '고급·셋톱';
     var ck = TEL[opts.inTel || 0] || '';
     var cs = ck ? [ck] : CAR;
     var arr = cs.map(function(k){ return OFFICIAL_TELECOM.home[k].tv[sp][gk]; });
+    var subTxt = 'TV 1대 · 대표 셋탑 포함 · 와이파이(AP) 포함 · 사은품·지원금 미포함';
+    var brkTail = ' (' + sp + ' · TV 1대)';
+    var partial0 = (opts.inCnt || 0) > 0 ? 'TV 2대 이상 추가 요금은 통신사별 상담으로 확인해요 (위 금액은 TV 1대 기준)' : '';
+    if(fc && fc.tvs != null && fc.tvs > 1){
+      subTxt = '기본 TV 기준 공식 요금 · 추가 TV 대수는 통신사별 상담 확인 · 사은품·지원금 미포함';
+      brkTail = ' (' + sp + ')';
+      partial0 = 'TV ' + fc.tvs + '대 등 추가 TV 요금은 통신사별 상담으로 확인해요';
+    }
     return makeTelecomQuote('bundle', '인터넷+TV 결합 · ' + sp + ' · ' + gN, arr, { vat:'포함',
-      breakdown:cs.map(function(k){ return CARNAME[k] + ' ' + won(OFFICIAL_TELECOM.home[k].tv[sp][gk]) + '원'; }).join(' · ') + ' (' + sp + ' · TV 1대)',
-      sub:'TV 1대 · 대표 셋탑 포함 · 와이파이(AP) 포함 · 사은품·지원금 미포함',
-      partialNote:(opts.inCnt || 0) > 0 ? 'TV 2대 이상 추가 요금은 통신사별 상담으로 확인해요 (위 금액은 TV 1대 기준)' : '' });
+      breakdown:cs.map(function(k){ return CARNAME[k] + ' ' + won(OFFICIAL_TELECOM.home[k].tv[sp][gk]) + '원'; }).join(' · ') + brkTail,
+      sub:subTxt,
+      partialNote:partial0 });
   }
   if(idx === 1){
     var sp1 = ['100M','500M','1G'][opts.isSpeed != null ? opts.isSpeed : 1] || '500M';
+    if(fc && fc.speed) sp1 = factSpeedKey(fc.speed);
     var ck1 = TEL[opts.isTel || 0] || '';
     var cs1 = ck1 ? [ck1] : CAR;
     var arr1 = cs1.map(function(k){ return OFFICIAL_TELECOM.home[k].inet[sp1]; });
@@ -4871,6 +4884,7 @@ function telecomOfficialQuote(cat){
   }
   if(idx === 3){
     var sp3 = (opts.siSpeed === 1 || opts.siSpeed === 2) ? '1G' : '500M';
+    if(fc && fc.speed) sp3 = factSpeedKey(fc.speed);
     var arr3 = sp3 === '1G' ? [35000, 30000, 25000, 25000, 16000] : [30000, 30000, 25000, 25000, 16000];
     return makeTelecomQuote('multi', '다회선·기업 인터넷 · ' + sp3 + ' · 1회선당', arr3, { vat:'별도',
       breakdown:'LG U+ ' + won(sp3 === '1G' ? 35000 : 30000) + '원 · SK 30,000원 · KT 25,000원 · 스카이라이프 25,000원 · LG헬로비전 16,000원 (회선당)',
@@ -4879,6 +4893,7 @@ function telecomOfficialQuote(cat){
   }
   if(idx === 4){
     var sp4 = opts.ofSpeed === 0 ? '500M' : '1G';
+    if(fc && fc.speed) sp4 = factSpeedKey(fc.speed);
     var fixed = (opts.ofIp === 1 || opts.ofIp === 2);
     var ck4 = TEL[opts.ofTel || 0] || '';
     var cs4 = ck4 ? [ck4] : CAR;
@@ -7536,7 +7551,7 @@ function freshCustomer(){
     selected:null, done:false, photoUrl:null,
     payMethod:'card', payBrand:'KB국민', paySimple:'카카오페이',
     detailOpen:false, details:{ sched:'', region:'', district:'', zone:'', budget:'', memo:'', carModel:'' }, regQuery:'',
-    designOpts:{}, traps:null, voiceText:null, intent:'proceed', allOpen:false, bidSort:'price', extraOpen:{} };
+    designOpts:{}, traps:null, voiceText:null, intent:'proceed', allOpen:false, bidSort:'price', extraOpen:{}, facts:null };
 }
 var state = {
   role:'customer',
@@ -7715,7 +7730,7 @@ function setIntent(intent, andGo){
   var c = state.c;
   c.intent = 'proceed';
   if(c.step === 2 && c.analyzed) refreshDesign();
-  if(andGo){ buildRequest(); awardAction('request'); goStep(3); }
+  if(andGo){ buildRequest(); goStep(3); }
 }
 
 
@@ -9360,10 +9375,24 @@ function maskVendorName(name){
   }).join(' ');
 }
 var BUDGET_OPTS = ['예산 협의','100만원 이하','100~300만원','300만원 이상'];
+/* 2027-01-01 · 13개 분야 = 업체 취급 품목 13개 고유 키
+   (가전·IT는 인터넷·TV와 분리, 웨딩·사주·교육·반려동물·뷰티·디자인은 창업·매장과 분리) */
 var MATCH_CATS = [
-  { key:'home', label:'인터넷·TV' }, { key:'wireless', label:'핸드폰' }, { key:'interior', label:'인테리어·집수리' }, { key:'moving', label:'이사·청소' },
-  { key:'auto', label:'자동차·정비' }, { key:'fortune', label:'사주·운세·상담' }, { key:'wedding', label:'웨딩·행사' }, { key:'startup', label:'창업·매장' }
+  { key:'home', label:'인터넷·TV', groupKey:'wired' },
+  { key:'wireless', label:'핸드폰', groupKey:'wireless' },
+  { key:'interior', label:'인테리어·집수리', groupKey:'living' },
+  { key:'tech', label:'가전·IT', groupKey:'tech' },
+  { key:'moving', label:'이사·청소·생활수리', groupKey:'care' },
+  { key:'auto', label:'자동차·모빌리티', groupKey:'mobility' },
+  { key:'wedding', label:'웨딩·행사', groupKey:'wedding' },
+  { key:'fortune', label:'사주·운세·상담', groupKey:'fortune' },
+  { key:'edu', label:'교육·레슨', groupKey:'edu' },
+  { key:'pet', label:'반려동물', groupKey:'pet' },
+  { key:'beauty', label:'생활·뷰티', groupKey:'beauty' },
+  { key:'creative', label:'디자인·마케팅', groupKey:'creative' },
+  { key:'startup', label:'창업·매장·B2B', groupKey:'biz' }
 ];
+var MATCH_KEYS = {}; MATCH_CATS.forEach(function(c){ MATCH_KEYS[c.key] = c.groupKey; });
 var MATCH_BUDGETS = [ { v:0, label:'전체' }, { v:500000, label:'50만원 이상' }, { v:1000000, label:'100만원 이상' }, { v:3000000, label:'300만원 이상' } ];
 
 var DETAIL_WARRANTIES = ['6개월','1년','2년','3년'];
@@ -9734,7 +9763,7 @@ function detailAccHtml(){
     '</button>' +
     '<div class="det-body" id="detBody"' + (c.detailOpen ? '' : ' hidden') + '>' +
       '<div class="det-field"><div class="det-lbl">희망 일정</div><div class="det-chips">' +
-        SCHED_OPTS.map(function(o){ return '<button type="button" class="det-chip' + (d.sched === o ? ' is-on' : '') + '" data-sched="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') +
+        (function(){ var so = SCHED_OPTS.slice(); if(d.sched && so.indexOf(d.sched) < 0) so.unshift(d.sched); return so.map(function(o){ return '<button type="button" class="det-chip' + (d.sched === o ? ' is-on' : '') + '" data-sched="' + esc(o) + '">' + esc(o) + '</button>'; }).join(''); })() +
       '</div></div>' +
       '<div class="det-field"><div class="det-lbl">희망 예산 범위</div><div class="det-chips">' +
         BUDGET_OPTS.map(function(o){ return '<button type="button" class="det-chip' + (d.budget === o ? ' is-on' : '') + '" data-budget="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') +
@@ -9801,10 +9830,17 @@ function regionCardHtml(){
   '</div>';
 }
 function designBoardHtml(){
+  var f = state.c.facts;
+  if(!f) return designBoardInner();
+  var fl = factLines(f);
+  return '<div class="req-memo" data-facts="1"><b>' + (f.kind === 'move' ? '말씀하신 이사 조건 (발송 값)' : '말씀하신 조건 (발송 값)') + '</b>' + esc(fl.join(' · ')) +
+    '<br>말씀하신 값은 AI가 바꾸지 않고 그대로 발송 조건에 넣어요. 바꾸려면 ‘말로 견적’에서 다시 말씀해 주세요.</div>' + designBoardInner();
+}
+function designBoardInner(){
   var c = state.c, cat = getCat(), pf = profileFor(cat);
   c.intent = 'proceed';
   var d = currentDesign(cat), opts = d.opts;
-  var det = aiChipsFor(cat);
+  var det = c.facts ? factLines(c.facts) : aiChipsFor(cat);
   var moPrice = isMonthlyCat(cat);
   var oq = telecomOfficialQuote(cat);
   var traps = trapListFor(cat), trapOn = traps.filter(Boolean).length;
@@ -9835,24 +9871,30 @@ function designBoardHtml(){
     '</div>') +
     honestAiHtml('design', !!oq, !!(!oq && marketRangeFor(cat))) +
     (isWiredCat(cat) ? '<div class="dsig" id="dsigWired">' + wiredPracticeHtml(d.est, '', oq) + '</div>' : '') +
-    '<div class="dsig" id="dsigCfg">' +
-      '<div class="dsig-head"><b>' + I.spark + 'AI 자동 설계 조건</b><span>필수 조건 ' + (det.length + pf.opts.length) + '개 생성</span></div>' +
-      '<div class="dsig-cond" id="dsigChips">' + det.map(function(x){ return '<span>' + I.spark + esc(x) + '</span>'; }).join('') + '</div>' +
-      '<p class="pick-l" style="margin-top:12px">' + esc(cat.pickLabel || '대상 / 공간') + '</p>' +
-      '<div class="pick-grid" id="pickInd">' +
-        cat.industries.map(function(o, i){
-          return '<button type="button" class="opt' + (i === c.indIdx ? ' is-on' : '') + '" data-ind="' + i + '">' + esc(o) + '</button>';
-        }).join('') +
-      '</div>' +
-      '<p class="pick-l">' + esc(cat.scaleLabel || '상품군 · 세부 범위') + '</p>' +
-      '<div class="pick-row' + (cat.scales.length > 3 ? ' cols-4' : '') + '" id="pickScale">' +
-        cat.scales.map(function(o, i){
-          return '<button type="button" class="opt' + (i === c.scaleIdx ? ' is-on' : '') + '" data-scale="' + i + '">' + esc(o) + '</button>';
-        }).join('') +
-      '</div>' +
-      ((cat.schema === 'auto' && cat.schemaScope == null) ? '<div class="dopt"><div class="dopt-lbl"><i>AI</i>제조사·차종·연식<span class="dopt-opt">선택 입력</span></div><input type="text" class="det-memo" id="detCarModel" maxlength="40" placeholder="예: 현대 아반떼 2022" value="' + esc((c.details && c.details.carModel) || '') + '"></div>' : '') +
-      optsHtml +
-    '</div>' +
+    (c.facts
+      ? '<div class="dsig" id="dsigCfg" data-facts-lock="1">' +
+          '<div class="dsig-head"><b>' + I.spark + '말씀하신 조건 그대로 발송</b><span>확정 ' + det.length + '개</span></div>' +
+          '<div class="dsig-cond" id="dsigChips">' + det.map(function(x){ return '<span>' + I.spark + esc(x) + '</span>'; }).join('') + '</div>' +
+          '<p class="q-note" style="margin-top:8px">말씀하신 조건은 AI가 임의로 바꾸지 않아요. 바꾸려면 ‘말로 견적’에서 다시 말씀해 주세요.</p>' +
+        '</div>'
+      : '<div class="dsig" id="dsigCfg">' +
+          '<div class="dsig-head"><b>' + I.spark + 'AI 자동 설계 조건</b><span>필수 조건 ' + (det.length + pf.opts.length) + '개 생성</span></div>' +
+          '<div class="dsig-cond" id="dsigChips">' + det.map(function(x){ return '<span>' + I.spark + esc(x) + '</span>'; }).join('') + '</div>' +
+          '<p class="pick-l" style="margin-top:12px">' + esc(cat.pickLabel || '대상 / 공간') + '</p>' +
+          '<div class="pick-grid" id="pickInd">' +
+            cat.industries.map(function(o, i){
+              return '<button type="button" class="opt' + (i === c.indIdx ? ' is-on' : '') + '" data-ind="' + i + '">' + esc(o) + '</button>';
+            }).join('') +
+          '</div>' +
+          '<p class="pick-l">' + esc(cat.scaleLabel || '상품군 · 세부 범위') + '</p>' +
+          '<div class="pick-row' + (cat.scales.length > 3 ? ' cols-4' : '') + '" id="pickScale">' +
+            cat.scales.map(function(o, i){
+              return '<button type="button" class="opt' + (i === c.scaleIdx ? ' is-on' : '') + '" data-scale="' + i + '">' + esc(o) + '</button>';
+            }).join('') +
+          '</div>' +
+          ((cat.schema === 'auto' && cat.schemaScope == null) ? '<div class="dopt"><div class="dopt-lbl"><i>AI</i>제조사·차종·연식<span class="dopt-opt">선택 입력</span></div><input type="text" class="det-memo" id="detCarModel" maxlength="40" placeholder="예: 현대 아반떼 2022" value="' + esc((c.details && c.details.carModel) || '') + '"></div>' : '') +
+          optsHtml +
+        '</div>') +
     regionCardHtml() +
     '<div class="dsig" id="dsigTrap">' +
       '<div class="dsig-head"><b>' + I.shield + '필수 확인 체크 포인트</b><span>' + trapOn + ' / ' + pf.traps.length + ' 포함</span></div>' +
@@ -9898,6 +9940,7 @@ function openScan(catId, mode, presets){
   c.catId = catId; c.mode = mode; c.step = 2; c.scanned = false; c.analyzed = false; c.rescanning = false; c.started = false;
   c.requestId = null; c.request = null;
   c.details = { sched:'', region:'', district:'', zone:'', budget:'', memo:'', carModel:'' }; c.detailOpen = false; c.regQuery = '';
+  c.facts = (presets && presets.facts) || null;
   c.designOpts = {}; c.traps = null; c.voiceText = (presets && presets.voiceText) || null;
   if(presets && presets.designOpts && typeof presets.designOpts === 'object'){ try{ c.designOpts = JSON.parse(JSON.stringify(presets.designOpts)); }catch(e){} }
   if(presets && Array.isArray(presets.traps)){ c.traps = presets.traps.slice(); }
@@ -9908,10 +9951,12 @@ function openScan(catId, mode, presets){
   if(presets && presets.zone) c.details.zone = presets.zone;
   if(presets && presets.budget) c.details.budget = presets.budget;
   var cat = getCat();
+  c.facts = sanitizeFactsForCat(cat, (presets && presets.facts) || null);   /* 품목에 허용된 필드만 보존 */
   c.indIdx = (presets && presets.indIdx != null) ? presets.indIdx : (cat.defInd != null ? cat.defInd : 0);
   c.scaleIdx = (presets && presets.scaleIdx != null) ? presets.scaleIdx : (cat.defScale != null ? cat.defScale : 1);
-  designOptsFor(getCat());
-  trapListFor(getCat());
+  designOptsFor(cat);
+  trapListFor(cat);
+  applyFactsPicks(cat);
   renderCustomer();
   pinTopNow();
   startScanSequence();
@@ -10090,11 +10135,6 @@ function buildBids(base, cat){
       con:'평일 방문 · 자재 포함', ai:'기본 조건 충족 · 일정 여유가 있을 때 추천해요.',
       detail: defaultDetail(F2, 'incl', '6개월', dCtx) }
   ];
-  if(state.v.lastDetail){
-    bids[0].price = state.v.lastDetail.amount;
-    bids[0].detail = cloneDetail(state.v.lastDetail.detail);
-    bids[0].con = '항목별 상세 견적 반영';
-  }
   return bids;
 }
 function nowLabel(){ var d = new Date(); return (d.getMonth() + 1) + '. ' + d.getDate() + '. ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
@@ -10102,7 +10142,10 @@ function updateMyRequest(patch){
   var c = state.c;
   if(!c.requestId || !state.myRequests) return;
   var rq = state.myRequests.filter(function(x){ return x.id === c.requestId; })[0];
-  if(rq){ Object.keys(patch).forEach(function(k){ rq[k] = patch[k]; }); }
+  if(!rq) return;
+  if(!isSent(rq)){ delete patch.status; delete patch.selected; }
+  Object.keys(patch).forEach(function(k){ rq[k] = patch[k]; });
+  persistReqs();
 }
 
 /* 2027-01-01 · 방문 서비스는 활동 권역을 받아 매칭합니다 (권역 미선택 시 전국 자동 발송 없음) */
@@ -10111,6 +10154,142 @@ function isVisitServiceCat(cat){
   if(!cat) return false;
   if(cat.groupKey) return !!VISIT_SERVICE_GROUPS[cat.groupKey];
   return cat.key === 'interior' || cat.key === 'moving' || cat.key === 'auto' || cat.key === 'startup' || cat.key === 'wedding';
+}
+var LIST_KEY = 'ai_gw_req_list_v2';
+var DRAFT_LABEL = '작성 중 · 아직 업체에 보내지 않았어요';
+/* 2027-01-01 · 13개 분야 ↔ 업체 취급 품목 고유 키 (분야별 1:1, 임의로 창업·매장·인터넷·TV에 뭉뚱그리지 않음) */
+var GROUP_TO_CAT_KEY = { living:'interior', wired:'home', wireless:'wireless', tech:'tech', care:'moving', mobility:'auto', wedding:'wedding', fortune:'fortune', edu:'edu', pet:'pet', beauty:'beauty', creative:'creative', biz:'startup' };
+var CAT_TO_GROUP_KEY = { home:'wired', wireless:'wireless', interior:'living', moving:'care', auto:'mobility', fortune:'fortune', wedding:'wedding', startup:'biz' };
+function groupKeyOfCat(cat){
+  if(!cat) return '';
+  if(cat.groupKey && GROUP_TO_CAT_KEY[cat.groupKey]) return cat.groupKey;
+  if(cat.key && CAT_TO_GROUP_KEY[cat.key]) return CAT_TO_GROUP_KEY[cat.key];
+  if(cat.dealId === 'd1') return 'wired';
+  if(cat.dealId === 'd2') return 'care';
+  if(cat.dealId === 'd3') return 'biz';
+  return '';
+}
+function catKeyForCat(cat){
+  if(!cat) return '';
+  var g = groupKeyOfCat(cat);
+  if(g) return GROUP_TO_CAT_KEY[g];
+  if(cat.key && CATS[cat.key]) return cat.key;
+  if(cat.dealId === 'd1') return 'home';
+  if(cat.dealId === 'd2') return 'moving';
+  if(cat.dealId === 'd3') return 'startup';
+  return '';
+}
+function factsAllowedForCat(cat){
+  var g = groupKeyOfCat(cat);
+  if(g === 'wired' || (cat && cat.key === 'home')) return true;
+  var nm = String((cat && (cat.name || cat.catName || cat.title)) || '');
+  if(g === 'care' && /포장이사|이사|용달|소운반/.test(nm)) return true;   /* 이사 품목만 이동 조건 허용 */
+  return false;
+}
+function sanitizeFactsForCat(cat, f){
+  if(!f || typeof f !== 'object') return null;
+  var g = groupKeyOfCat(cat);
+  var nm = String((cat && (cat.name || cat.catName || cat.title)) || '');
+  if(g === 'wired' || (cat && cat.key === 'home')){
+    var o = { kind:'telecom' };
+    if(f.rooms != null && f.rooms !== '' && isFinite(Number(f.rooms))) o.rooms = Math.max(0, Math.round(Number(f.rooms))); else o.rooms = null;
+    if(f.lines != null && f.lines !== '' && isFinite(Number(f.lines))) o.lines = Math.max(0, Math.round(Number(f.lines))); else o.lines = null;
+    if(f.tvs != null && f.tvs !== '' && isFinite(Number(f.tvs))) o.tvs = Math.max(0, Math.round(Number(f.tvs))); else o.tvs = null;
+    o.speed = f.speed ? String(f.speed).toUpperCase().replace('메가','M').slice(0, 6) : null;
+    o.space = f.space ? String(f.space).slice(0, 8) : null;
+    if(o.rooms == null && o.lines == null && o.tvs == null && !o.speed) return null;
+    return o;   /* TV·속도·호실·회선만 허용 — 다른 품목의 필드는 남기지 않음 */
+  }
+  if(g === 'care' && /포장이사|이사|용달|소운반/.test(nm)){
+    var m = { kind:'move' };
+    ['from','to','date','pyeong','moveKind'].forEach(function(k){ if(f[k]) m[k] = String(f[k]).slice(0, 30); });
+    if(!m.from && !m.to && !m.date && !m.pyeong) return null;
+    return m;   /* 이사 조건만 허용 — TV·속도·호실 같은 무관 필드는 버림 */
+  }
+  return null;  /* 도배·장판 등 무관 품목에는 facts 저장·조회 안 함 */
+}
+function factIndIdxFor(cat, f){
+  var inds = (cat && cat.industries) || [], i;
+  if(f && f.kind === 'move'){
+    var kind = f.moveKind || '가정/아파트 포장이사';
+    var re = /사무실|상가|매장|오피스/.test(kind) ? /사무실|상가|매장/ : (/원룸|소형|빌라|오피스텔/.test(kind) ? /원룸|자취|오피스텔|빌라|소형/ : /아파트|주택|가정/);
+    for(i = 0; i < inds.length; i++) if(re.test(inds[i])) return i;
+    return null;
+  }
+  var sp = f && f.space;
+  if(!sp) return null;
+  var re2 = sp === '원룸' ? /원룸|자취/ : sp === '아파트' ? /아파트|주택|가정/ : sp === '빌라' ? /빌라|오피스텔/ : sp === '숙박' ? /모텔|호텔|숙박|게스트/ : sp === '매장' ? /매장|상가|카페/ : sp === '사무실' ? /사무실|기업|오피스/ : sp === '공장' ? /공장|창고/ : null;
+  if(!re2) return null;
+  for(i = 0; i < inds.length; i++) if(re2.test(inds[i])) return i;
+  return null;
+}
+function speedScaleIdx(scales, sp){
+  if(!scales || !sp) return null;
+  var key = String(sp).toUpperCase(), found = -1;
+  for(var i = 0; i < scales.length; i++){ if(String(scales[i]).toUpperCase().indexOf(key) >= 0) found = i; }
+  return found >= 0 ? found : null;
+}
+function syncFactsDesignOpts(cat, f){
+  if(!f || f.kind !== 'telecom') return;
+  var pf = profileFor(cat), opts = state.c.designOpts || (state.c.designOpts = {});
+  var sp = f.speed || '', tvs = f.tvs;
+  pf.opts.forEach(function(o){
+    if(!o || !o.c) return;
+    var idx = null;
+    if(/speed/i.test(o.k)) idx = speedScaleIdx(o.c, sp);
+    else if(o.k === 'inCnt'){ if(tvs != null) idx = tvs <= 1 ? 0 : (tvs === 2 ? 1 : 2); }
+    else if(o.k === 'siTv'){ if(tvs != null) idx = tvs > 0 ? 1 : 0; }
+    else if(o.k === 'siLine' && f.rooms != null){ idx = f.rooms <= 5 ? 0 : (f.rooms >= 30 ? 2 : 1); }
+    if(idx != null && idx >= 0 && idx < o.c.length) opts[o.k] = idx;
+  });
+}
+function applyFactsPicks(cat){
+  var c = state.c, f = c.facts; if(!f || !cat) return;
+  var ii = factIndIdxFor(cat, f); if(ii != null) c.indIdx = ii;
+  if(f.kind === 'move'){
+    if(f.pyeong){ var p = parseInt(f.pyeong, 10); if(isFinite(p)) c.scaleIdx = p <= 10 ? 0 : (p < 40 ? 1 : 2); }
+    if(f.date && (!c.details.sched || !String(c.details.sched).trim())) c.details.sched = f.date;
+    if(c.scales && c.scaleIdx >= c.scales.length) c.scaleIdx = 0;
+    return;
+  }
+  if(f.speed && cat.scales && cat.scales.length){
+    var si = speedScaleIdx(cat.scales, f.speed);
+    if(si != null) c.scaleIdx = si;
+  }
+  if(f.rooms != null && cat.scales && /회선|호실/.test(cat.scales.join(' '))){
+    c.scaleIdx = f.rooms <= 5 ? 0 : (f.rooms >= 30 ? 2 : 1);
+  }
+  if(c.scales && c.scaleIdx >= c.scales.length) c.scaleIdx = 0;
+  syncFactsDesignOpts(cat, f);
+}
+function findReq(id){ return (state.myRequests || []).filter(function(x){ return x.id === id; })[0] || null; }
+function isSent(r){ return !!r && r.tx === 'delivered'; }
+function persistReqs(){ safeStorageSet(LIST_KEY, state.myRequests || []); updateMyPageBadge(); }
+function setTx(r, tx, label){ r.tx = tx; r.status = label; (r.history = r.history || []).push({ tx:tx, ver:r.ver, at:nowLabel() }); }
+function reqSig(x){
+  var d = x.details || {};
+  return JSON.stringify([x.catId, x.other && x.other.name, x.indIdx, x.scaleIdx, x.designOpts, x.traps, x.facts || null,
+    ['sched','region','district','zone','budget','memo','carModel'].map(function(k){ return d[k] || ''; })]);
+}
+/* 같은 내용은 그대로 두고, 발송·취소된 건을 고치면 새 초안을 만듭니다 */
+function upsertRequest(snap){
+  var c = state.c, list = state.myRequests = state.myRequests || [], old = findReq(c.requestId);
+  snap.sig = reqSig(snap);
+  if(old && old.sig === snap.sig) return;
+  if(old && (old.tx === 'delivered' || old.tx === 'cancelled')){
+    snap.parent = old.id; snap.id = c.requestId = c.request.id = 'rq' + (++state.reqSeq); old = null;
+  }
+  snap.ver = old ? old.ver + 1 : 1; snap.history = old ? old.history : []; snap.rewarded = old ? old.rewarded : false;
+  setTx(snap, 'draft', DRAFT_LABEL);
+  if(old) list.splice(list.indexOf(old), 1);
+  list.unshift(snap);
+  persistReqs();
+}
+function cancelRequest(id){
+  var r = findReq(id); if(!r || r.tx === 'cancelled' || r.signed) return;
+  setTx(r, 'cancelled', '취소됨');
+  if(state.c.requestId === id){ state.c.started = false; state.c.wait = null; state.c.radarEnd = 0; clearTimers(); }
+  persistReqs();
 }
 function buildRequest(){
   var c = state.c, cat = getCat();
@@ -10122,10 +10301,26 @@ function buildRequest(){
   var centerId = /숙박|건물|지방|장거리|공장|부지/.test(ind) ? 'busan' : 'seoul';
   var optNote = d.pf.opts.map(function(o){ return o.n + ' ' + optValueLabel(o, d.opts); });
   if(cat.schema === 'auto' && c.details.carModel) optNote.unshift('차종 ' + c.details.carModel);
+  c.facts = sanitizeFactsForCat(cat, c.facts);
+  if(c.facts){
+    if(c.facts.kind === 'move'){
+      optNote = factLines(c.facts).concat(optNote.filter(function(x){ return !/^평수\s/.test(x); }));
+      if(c.facts.pyeong) scale = c.facts.pyeong;
+      det = factLines(c.facts).slice(0, 2);
+      if(c.facts.date && c.details && !String(c.details.sched || '').trim()) c.details.sched = c.facts.date;
+    } else {
+      optNote = factLines(c.facts).concat(optNote.filter(function(x){ return !/회선|호실|속도|TV|결합 형태/.test(x); }));
+      var qtyTxt = c.facts.rooms != null ? c.facts.rooms + '실' : (c.facts.lines != null ? c.facts.lines + '회선' : '');
+      if(qtyTxt) scale = qtyTxt;
+      else if(c.facts.speed) scale = c.facts.speed;
+      det = factLines(c.facts);
+      oqReq = null; base = d.est;   /* 수량 직접 입력·다회선에는 1회선 공식 요금을 붙이지 않음 */
+    }
+  }
   var traps = selectedTraps(cat);
   var rqRegion = c.details.region || '';
   var rqDistrict = (rqRegion && c.details.district) ? c.details.district : '';
-  var rqZone = (rqDistrict && c.details.zone) ? c.details.zone : '';
+  var rqZone = c.details.zone ? c.details.zone : '';   /* 구 없이 시 이름만 있는 경우(예: 충남 천안)도 보존 */
   if(!c.requestId) c.requestId = 'rq' + (++state.reqSeq);   /* 같은 요청을 다시 정리하면 버전만 갱신 */
   c.request = { id:c.requestId, catId: c.catId, catName: cat.name, groupName: cat.groupName || cat.sub || '',
     ind: ind, scale: scale, base: base, est: base, fairLo: oqReq ? oqReq.lo : d.fairLo, fairHi: oqReq ? oqReq.hi : d.fairHi,
@@ -10138,24 +10333,21 @@ function buildRequest(){
     budget: c.details.budget || '', memo: (c.details.memo || '').trim(),
     traps: traps, center: centerId,
     pf: cat.pf || 'expert', groupKey: cat.groupKey || null, dealId: cat.dealId || null, netKind: cat.netKind || null,
+    facts: c.facts || null, catKey: catKeyForCat(cat),
     visitService: isVisitServiceCat(cat),
     termTail: cat.termTail || '설치 완료 후 7일 내 하자 무상 보수',
     care: cat.care || null, careSub: cat.careSub || '설치부터 만기까지 AI가 챙겨드려요' };
-  c.bids = buildBids(base, cat);
-  c.blocked = { name:'초저가 콜센터', price: (oqReq ? wiredRound : round10k)(base * (1 - state.a.policy.fakeLowPct / 100)) };
+  c.bids = []; c.blocked = null;
   c.started = false; c.bidsShown = 0; c.blockedShown = false; c.ctaShown = false; c.radarEnd = 0; c.arrival = {}; c.wait = null;
   c.selected = null; c.done = false; c.allOpen = false; c.bidSort = 'price'; c.extraOpen = {}; c.commonQ = null;
   c.mapMode = null; c.mapEnter = true; c.mapPrevBox = null;
   var snapshot = {
     id: c.requestId, catId: c.catId, other: c.other ? JSON.parse(JSON.stringify(c.other)) : null,
-    indIdx: c.indIdx, scaleIdx: c.scaleIdx, designOpts: JSON.parse(JSON.stringify(c.designOpts)),
+    indIdx: c.indIdx, scaleIdx: c.scaleIdx, facts: c.facts, catKey: catKeyForCat(cat), designOpts: JSON.parse(JSON.stringify(c.designOpts)),
     details: JSON.parse(JSON.stringify(c.details)), traps: c.traps ? c.traps.slice() : null,
     catName: cat.name, ind: ind, scale: scale, est: base, official: oqReq, status:'AI 설계 완료', step: 3, signed:false, selected:null, at: nowLabel()
   };
-  state.myRequests = state.myRequests || [];
-  state.myRequests = state.myRequests.filter(function(x){ return x.id !== c.requestId; });
-  state.myRequests.unshift(snapshot);
-  if(state.myRequests.length > 8) state.myRequests.length = 8;
+  upsertRequest(snapshot);
   updateMyPageBadge();
   addLog('AI 요청 정리 — ' + ind + ' ' + scale + ' · ' + cat.name + (c.details.sched ? ' · ' + c.details.sched : '') + (rqRegion ? ' · ' + regionLabelOf(rqRegion, rqDistrict, rqZone) : ''), '');
 }
@@ -10364,6 +10556,9 @@ function renderAuctionStep(){
 function dispatch(){
   var c = state.c, req = c.request;
   if(c.started || !req) return;
+  var e = findReq(req.id);
+  if(!e || e.tx === 'cancelled' || e.tx === 'delivered') return;
+  if(state.liveMode){ showToast('실전 발송은 아직 연결되지 않았어요'); return; }
   if(c.intent === 'browse'){ showToast('시세만 보기 모드에서는 업체 콜을 발송하지 않아요'); return; }
   if(req.visitService && !req.region){
     showToast('방문 서비스는 활동 권역을 먼저 선택해 주세요');
@@ -10375,6 +10570,17 @@ function dispatch(){
     var cf = document.getElementById('reqConflict'); if(cf && cf.scrollIntoView){ try{ cf.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(e){} }
     return;
   }
+  var callCatKey = catKeyForRequest(req);
+  if(!callCatKey){
+    setTx(e, 'pending', '발송 대기 · 품목 분류 확인 필요 (업체에 보내지 않았어요)'); persistReqs();
+    showToast('이 품목은 업체 분류를 확인 중이라 보내지 않고 보관했어요'); return;
+  }
+  req.catKey = callCatKey;
+  var bids;
+  try{ if(state.failDelivery) throw new Error('mock'); bids = buildBids(req.base, getCat()); }
+  catch(err){ setTx(e, 'failed', '전달 실패 · 업체에 보내지 못했어요'); persistReqs(); showToast('전달하지 못했어요. 다시 시도해 주세요'); return; }
+  c.bids = bids;
+  c.blocked = { name:'초저가 콜센터', price: (req.official ? wiredRound : round10k)(req.base * (1 - state.a.policy.fakeLowPct / 100)) };
   var prof = waitProfileFor(req);
   var mode = auctionMapMode(c, req);
   var zoom = mapZoomStateFor(req, mode);
@@ -10388,7 +10594,11 @@ function dispatch(){
   c.radarEnd = c.wait.deadline;
   c.bidsShown = 0; c.blockedShown = false; c.ctaShown = false;
   c.mapEnter = false; c.mapPrevBox = null;
-  updateMyRequest({ status:'업체 확인 대기 중', step: 3 });
+  setTx(e, 'delivered', '업체 확인 대기 중 (체험 전달)');
+  e.step = 3; e.bids = bids; e.blocked = c.blocked;
+  e.call = JSON.parse(JSON.stringify(liveCallFrom(req)));
+  if(!e.rewarded){ e.rewarded = true; awardAction('request'); }
+  persistReqs(); clearReqDraft();
   pushNotif('customer', 'AI 콜을 보냈어요 — ' + req.ind + ' ' + req.scale + ' · ' + locMain + ' ' + destCount + '곳 · 업체 확인 대기 중');
   pushNotif('admin', 'AI 콜 발송 — ' + req.catName + ' ' + req.ind + ' · ' + locMain + ' ' + destCount + '곳');
   renderAuctionStep();
@@ -11025,7 +11235,7 @@ function goStep(n){
 function handleBack(){
   var c = state.c;
   if(c.step === 2){ goStep(1); }
-  else if(c.step === 3){ c.started = false; c.radarEnd = 0; c.wait = null; goStep(2); }
+  else if(c.step === 3){ c.started = false; c.radarEnd = 0; c.wait = null; goStep(2); saveReqDraft(); }
   else if(c.step === 4){ goStep(3); }
   else if(c.step === 5){ goStep(4); }
 }
@@ -11067,48 +11277,43 @@ var ADMIN_EVENTS = [
 
 function regionOfCall(r){ return r.region || '서울'; }
 function catKeyForRequest(r){
-  if(r.catId && CATS[r.catId]) return r.catId;
-  if(r.catId === '__other'){
-    if(r.dealId === 'd1') return 'home';
-    if(r.dealId === 'd2') return 'interior';
-    if(r.dealId === 'd3') return 'startup';
-    if(r.groupKey === 'wired') return 'home';
-    if(r.groupKey === 'wireless') return 'wireless';
-    if(r.groupKey === 'tech' || r.groupKey === 'living') return r.groupKey === 'tech' ? 'home' : 'interior';
-    if(r.groupKey === 'care') return 'moving';
-    if(r.groupKey === 'mobility') return 'auto';
-    if(r.groupKey === 'event') return 'fortune';
-    return 'startup';
-  }
-  return 'home';
+  if(!r) return '';
+  var gk = r.groupKey || (r.other && r.other.groupKey) || '';
+  if(gk && GROUP_TO_CAT_KEY[gk]) return GROUP_TO_CAT_KEY[gk];
+  if(r.dealId === 'd1') return 'home';
+  if(r.dealId === 'd2') return 'moving';
+  if(r.dealId === 'd3') return 'startup';
+  if(r.catKey && MATCH_KEYS[r.catKey]) return r.catKey;
+  var ck = r.catId || '';
+  if(ck === '__other') return '';
+  if(ck && CATS[ck]) return ck;
+  return '';
 }
-function getVendorCalls(){
-  var live;
-  if(state.c.request){
-    var r = state.c.request;
-    var rl = regionLabelOf(r.region || '', r.district || '', r.zone || '');
+function liveCallFrom(r){
+        var rl = regionLabelOf(r.region || '', r.district || '', r.zone || '');
     var tags = [r.ind, r.scale, r.tags[0]];
     if(r.sched) tags.push(r.sched);
     if(r.region) tags.push(rl);
     if(r.budget) tags.push(r.budget);
-    live = { id:'live-' + (state.c.requestId || 'x'), region:(r.region ? rl + ' · ' : '') + '내 요청', time:'방금 도착', title: r.ind + ' ' + r.scale + ' · ' + r.catName,
+    return { id:'live-' + r.id, region:(r.region ? rl + ' · ' : '') + '내 요청 (체험)', time:'방금 도착', title: r.ind + ' ' + r.scale + ' · ' + r.catName,
       tags: tags, base: r.base, official: r.official || null, catKey: catKeyForRequest(r), matchRegion: r.region || '전국', regionLabel: r.region ? rl : '',
       memo: r.memo || '', optText: r.optText || '', traps: r.traps || [], sched: r.sched || '',
       photoCount: (state.c && state.c.mode === 'photo' && state.c.photoUrl) ? 1 : 0,
-      catName: r.catName || '', scale: r.scale || '', ind: r.ind || '', groupKey: r.groupKey || null, dealId: r.dealId || null, pf: r.pf || null, netKind: r.netKind || null };
-  } else {
-    live = { id:'c1', region:'서울 송파', time:'방금 도착', title:'아파트 30평대 · 인터넷·TV 500M',
+      catName: r.catName || '', scale: r.scale || '', ind: r.ind || '', groupKey: r.groupKey || null, dealId: r.dealId || null, pf: r.pf || null, netKind: r.netKind || null, facts: r.facts || null };
+}
+function getVendorCalls(){
+  var live = (state.myRequests || []).filter(isSent).map(function(e){ return e.call; });
+    var sample = { id:'c1', region:'[예시] 서울 송파', time:'방금 도착', title:'아파트 30평대 · 인터넷·TV 500M',
       tags:['아파트·주택','20~30평대','인터넷·TV 500M','3년 약정'], base:47300, official: telecomOfficialQuote({ dealId:'d1' }), catKey:'home', matchRegion:'서울' };
-  }
   var other = { id:'c2', region:'서울 성동구 성수·용답 일대', time:'2분 전', title:'성수 카페 · 포스 설치',
     tags:['카페·음식점','20~30평','포스 1대','설치·세팅'], base:760000, catKey:'startup', matchRegion:'서울', regionLabel:'서울 성동구 성수·용답 일대' };
-  return [live, other];
+  return live.concat([sample, other]);
 }
-function labelForCat(key){ var f = MATCH_CATS.filter(function(x){ return x.key === key; })[0]; return f ? f.label : key; }
+function labelForCat(key){ var f = MATCH_CATS.filter(function(x){ return x.key === key; })[0]; return f ? f.label : (key || '분류 미정'); }
 function matchCall(call){
   var v = state.v;
   if(!v.autoReceive) return { ok:false, reason:'콜 자동 수신 OFF' };
-  if(v.matchCats.indexOf(call.catKey) < 0) return { ok:false, reason: labelForCat(call.catKey) + ' 품목 외' };
+  if(!call.catKey || v.matchCats.indexOf(call.catKey) < 0) return { ok:false, reason: labelForCat(call.catKey) + ' 품목 외' };
   if(call.matchRegion && call.matchRegion !== '전국'){
     var regOk = v.matchRegions.indexOf(call.matchRegion) >= 0;
     if(!regOk && call.regionLabel){
@@ -12142,15 +12347,17 @@ function submitBid(call){
     })();
   }
   v.lastDetail = { amount: amt, detail: cloneDetail(draft) };
-  if(call.id.indexOf('live-') === 0 && state.c.bids && state.c.bids[0]){
+  if(call.id === 'live-' + state.c.requestId && state.c.bids && state.c.bids[0]){
     var b0 = state.c.bids[0];
     b0.price = amt; b0.detail = cloneDetail(draft);
     b0.con = '항목별 상세 견적 반영';
     if(state.c.selected === 'v1' && state.c.step === 4) renderCompareStep();
   }
-  if(call.id.indexOf('live-') === 0 && state.c.request && state.c.started){
+  if(call.id === 'live-' + state.c.requestId && state.c.request && state.c.started){
     arriveBid('v1');
   }
+  var sent = call.id.indexOf('live-') === 0 && findReq(call.id.slice(5));
+  if(isSent(sent) && sent.bids && sent.bids[0]){ sent.bids[0].price = amt; sent.bids[0].detail = cloneDetail(draft); sent.bids[0].con = '항목별 상세 견적 반영'; persistReqs(); }
   renderBidDone(call);
   renderVendor();
 }
@@ -13156,11 +13363,11 @@ function requestTax(){
 
 /* ================= customer · my page ================= */
 function updateMyPageBadge(){
-  var n = (state.myRequests || []).length + (state.customerVault || []).length;
+  var n = (state.myRequests || []).filter(function(r){ return r.tx === 'delivered'; }).length + (state.customerVault || []).length;
   var el = document.getElementById('vaultCount');
   if(el) el.textContent = n;
   var b = document.getElementById('btnMyPage');
-  if(b) b.classList.toggle('has-items', n > 0);
+  if(b) b.classList.toggle('has-items', n > 0 || (state.myRequests || []).length > 0);
 }
 function mpQuickIcon(name){
   var m = {
@@ -13195,9 +13402,10 @@ function mypageSheetHtml(){
         var sub = [r.ind, r.scale, r.at].filter(Boolean).join(' · ');
         var regTxt = (r.details && r.details.region) ? regionLabelOf(r.details.region, r.details.district || '', r.details.zone || '') : '';
         return '<button type="button" class="mp-card" data-myreq="' + r.id + '">' +
-          '<span class="mp-card-mid"><b>' + esc(r.catName) + '</b><small>' + esc(sub) + (regTxt ? ' · ' + esc(regTxt) : '') + '</small><span class="mp-st">' + esc(r.status) + '</span></span>' +
+          '<span class="mp-card-mid"><b>' + esc(r.catName) + '</b><small>' + esc(sub) + (regTxt ? ' · ' + esc(regTxt) : '') + '</small><span class="mp-st">' + esc(r.status) + (r.tx === 'delivered' || r.tx === 'cancelled' ? '' : ' · 이어서 작성') + '</span></span>' +
           '<span class="mp-card-amt">' + (r.official ? esc(officialMonthlyRangeTxt(r.official)) : '시세 수집 중') + '</span>' +
-          '<span class="mp-card-ar">' + I.arr + '</span></button>';
+          '<span class="mp-card-ar">' + I.arr + '</span></button>' +
+          (r.tx === 'cancelled' || r.signed ? '' : '<button type="button" data-cancelreq="' + r.id + '">이 요청 취소</button>');
       }).join('') : '<div class="mp-empty">아직 견적 요청이 없어요.<br>홈에서 사진·말·품목으로 첫 견적을 받아보세요.</div>');
   var panVault = '<div class="mp-sec-t"><b>계약 · 영수증</b><span>' + vault.length + '건</span></div>' +
       (vault.length ? vault.map(function(it){
@@ -13259,7 +13467,8 @@ function mypageSheetHtml(){
     '<div class="mp-tabp" data-mppanel="activity"' + (mtab === 'activity' ? '' : ' hidden') + '>' +
       '<div class="mp-kpibar" id="mpKpiBar">' +
         '<span>이번 달 AI 절약 <b>' + (vault.length ? (won(saved) + '원') : '계약 후 집계') + '</b></span>' +
-        '<span>진행 견적 <b>' + reqs.length + '건</b></span>' +
+        '<span>진행 견적 <b>' + reqs.filter(function(r){ return r.tx === 'delivered'; }).length + '건</b></span>' +
+      '<span>미발송 <b>' + reqs.filter(function(r){ return r.tx !== 'delivered' && r.tx !== 'cancelled'; }).length + '건</b></span>' +
         '<span>보유 계약 <b>' + vault.length + '건</b></span>' +
       '</div>' +
       customerProgressCardHtml('my') +
@@ -13396,7 +13605,7 @@ function resumeRequest(id){
   c.photoUrl = null;
   c.catId = rq.catId;
   c.other = rq.other ? JSON.parse(JSON.stringify(rq.other)) : null;
-  c.indIdx = rq.indIdx; c.scaleIdx = rq.scaleIdx;
+  c.indIdx = rq.indIdx; c.scaleIdx = rq.scaleIdx; c.facts = rq.facts || null;
   c.designOpts = rq.designOpts ? JSON.parse(JSON.stringify(rq.designOpts)) : {};
   c.details = rq.details ? JSON.parse(JSON.stringify(rq.details)) : { sched:'', region:'', district:'', budget:'', memo:'', carModel:'' };
   if(c.details && c.details.carModel == null) c.details.carModel = '';
@@ -13404,16 +13613,18 @@ function resumeRequest(id){
   if(c.details && c.details.zone == null) c.details.zone = '';
   c.traps = rq.traps ? rq.traps.slice() : null;
   c.mode = 'card';
+  c.facts = sanitizeFactsForCat(getCat(), rq.facts || null);
   designOptsFor(getCat()); trapListFor(getCat());
-  buildRequest();
-  state.myRequests = state.myRequests.filter(function(x){ return x.id !== c.requestId; });
+  applyFactsPicks(getCat());
   c.requestId = rq.id;
-  c.selected = rq.selected || null;
-  c.started = true; c.bidsShown = 3; c.blockedShown = true; c.ctaShown = true;
-  c.radarEnd = Date.now() + 180000;
-  c.done = !!rq.signed;
-  var step = rq.signed ? 5 : (rq.selected ? 4 : 3);
-  goStep(step);
+  buildRequest();
+  var sentNow = isSent(findReq(c.requestId));
+  c.selected = sentNow ? (rq.selected || null) : null;
+  c.started = sentNow; c.bids = sentNow ? JSON.parse(JSON.stringify(rq.bids || [])) : []; c.blocked = sentNow ? rq.blocked : null;
+  c.bidsShown = sentNow ? 3 : 0; c.blockedShown = sentNow; c.ctaShown = sentNow;
+  c.radarEnd = sentNow ? Date.now() + 180000 : 0;
+  c.done = sentNow && !!rq.signed;
+  goStep(!sentNow ? 3 : rq.signed ? 5 : (rq.selected ? 4 : 3));
   addLog('내 견적 다시 보기 — ' + rq.catName + ' · ' + rq.ind + ' ' + rq.scale, '');
 }
 
@@ -13580,6 +13791,107 @@ function voiceSheetHtml(){
     '<div class="vs-chips">' + examples.map(function(x){ return '<button type="button" class="vs-chip" data-voice-ex="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
     '<button type="button" class="vs-demo" id="voiceDemo">예시로 5초 체험하기</button>';
 }
+function parseSpeedFact(t){
+  var s = String(t || '');
+  var m = s.match(/(\d+(?:\.\d+)?)\s*(?:메가급|메가|M)(?![A-Za-z])/i);
+  if(m){ var n = Number(m[1]); if(n === 1000) return '1G'; return (n === 100 || n === 500 || n === 200 || n === 300 || n === 1000) ? (n + 'M') : String(m[1]) + 'M'; }
+  m = s.match(/(\d+(?:\.\d+)?)\s*(?:기가급|기가|G)(?![A-Za-z])/i);
+  if(m){ var g = Number(m[1]); return g === 1 ? '1G' : (String(m[1]) + 'G'); }
+  return null;
+}
+function parseTvFact(t){
+  var s = String(t || '');
+  var m = s.match(/(?:tv|티비)\s*(\d+)\s*대/i); if(m) return Number(m[1]);
+  m = s.match(/(\d+)\s*대\s*(?:tv|티비)/i); if(m) return Number(m[1]);
+  if(/(?:tv|티비)[^0-9]{0,8}(?:불필요|없음|없이|없는|미포함|빼|제외|안\s*봄|하지\s*않|안\s*해|필요\s*없)/i.test(s)) return 0;
+  if(/(?:tv|티비)\s*(?:없이|제외|빼고|없는)/i.test(s)) return 0;
+  return null;
+}
+function parseSpaceFact(t){
+  var s = String(t || '');
+  if(/원룸|자취/.test(s)) return '원룸';
+  if(/아파트|주택|가정/.test(s)) return '아파트';
+  if(/오피스텔|빌라|연립/.test(s)) return '빌라';
+  if(/모텔|호텔|숙박|게스트하우스/.test(s)) return '숙박';
+  if(/상가|매장|카페|식당|음식점/.test(s)) return '매장';
+  if(/사무실|오피스|기업|회사/.test(s)) return '사무실';
+  if(/공장|창고/.test(s)) return '공장';
+  return null;
+}
+function parseFacts(t){
+  var s = String(t || '');
+  function n(re){ var m = s.match(re); return m ? Number(m[1]) : null; }
+  var f = { kind:'telecom',
+    rooms:n(/(\d+)\s*(?:개\s*)?(?:호실|객실|실|룸)(?![가-힣])/),
+    lines:n(/(\d+)\s*회선/),
+    tvs:parseTvFact(s),
+    speed:parseSpeedFact(s),
+    space:parseSpaceFact(s) };
+  if(f.rooms == null && f.lines == null && f.tvs == null && !f.speed) return null;
+  return f;
+}
+function cleanMovePlace(x){
+  return String(x || '').replace(/\s*\d+\s*평.*$/, '').replace(/\s*(아파트|주택|원룸|빌라|오피스텔|사무실|상가|매장|공장).*$/, '').trim();
+}
+function parseMoveFacts(t){
+  var s = String(t || '');
+  var f = { kind:'move' };
+  var m = s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+  if(m) f.date = Number(m[1]) + '월 ' + Number(m[2]) + '일';
+  else if(/오늘/.test(s)) f.date = '오늘';
+  else if(/내일/.test(s)) f.date = '내일';
+  else if(/이번\s*주/.test(s)) f.date = '이번 주';
+  else if(/다음\s*주/.test(s)) f.date = '다음 주';
+  else if(/이번\s*달/.test(s)) f.date = '이번 달 내';
+  var p = s.match(/(\d{1,3})\s*평/); if(p) f.pyeong = p[1] + '평';
+  var mm = s.match(/([가-힣A-Za-z0-9]+(?:\s+[가-힣A-Za-z0-9]+)*)\s*(?:에서|부터)\s*([가-힣A-Za-z0-9]+(?:\s+[가-힣A-Za-z0-9]+)*)\s*(?:로|으로)/);
+  if(mm){
+    var fr = cleanMovePlace(mm[1]), to = cleanMovePlace(mm[2]);
+    if(fr) f.from = fr;
+    if(to) f.to = to;
+  }
+  f.moveKind = /사무실|상가|매장|오피스/.test(s) ? '사무실 이전' : (/원룸|오피스텔|빌라|자취/.test(s) ? '원룸·소형 이사' : '가정/아파트 포장이사');
+  if(!f.date && !f.pyeong && !f.from && !f.to) return null;
+  return f;
+}
+function factLines(f){
+  if(!f) return [];
+  if(f.kind === 'move'){
+    var out = [];
+    out.push('출발 ' + (f.from || '미정'));
+    out.push('도착 ' + (f.to || '미정'));
+    out.push('이사 일정 ' + (f.date || '미정'));
+    if(f.pyeong) out.push('평수 ' + f.pyeong);
+    if(f.moveKind) out.push('이사 유형 ' + f.moveKind);
+    return out;
+  }
+  var tel = [];
+  if(f.rooms != null) tel.push('호실 ' + f.rooms + '실');
+  if(f.lines != null) tel.push('인터넷 회선 ' + f.lines + '회선');
+  if(f.tvs === 0) tel.push('TV 미포함');
+  else if(f.tvs != null) tel.push('TV ' + f.tvs + '대');
+  if(f.speed) tel.push('인터넷 속도 ' + String(f.speed).toUpperCase());
+  return tel;
+}
+function factsForVoiceLabel(label, raw){
+  var oc = otherCat(label), g = oc.groupKey || '';
+  if(g === 'wired') return parseFacts(raw);
+  if(g === 'care' && /포장이사|이사|용달|소운반/.test(String(label || ''))) return parseMoveFacts(raw);
+  return null;   /* 도배·장판 등 무관 품목에는 TV·속도·호실 필드를 만들지 않는다 */
+}
+var KR_CITY_ALIAS = (function(){
+  var out = {};
+  KR_DATA.forEach(function(s){ s.d.forEach(function(d){
+    var m = String(d.n).match(/^([가-힣]{2,})시\s+[가-힣]+구$/);
+    if(m){
+      var key = m[1];
+      if(!out[key]) out[key] = { r:s.k, names:[], dist:null };
+      if(out[key].names.indexOf(d.n) < 0) out[key].names.push(d.n);
+      out[key].dist = d;
+    }
+  }); });
+  return out;
+})();
 function parseVoiceText(text){
   var t = String(text || '').trim();
   if(!t) return null;
@@ -13602,6 +13914,7 @@ function parseVoiceText(text){
     { re:/인터넷\s*전화|키폰|070/, label:'인터넷전화·키폰' },
     { re:/오피스넷|기업\s*인터넷/, label:'기업 인터넷·오피스넷' },
     { re:/다회선/, label:'인터넷·TV 다회선' },
+    { re:/(?:인터넷|tv|티비)[\s\S]*(?:\d+\s*(?:호실|객실|실|룸))|(?:\d+\s*(?:호실|객실|실|룸))[\s\S]*(?:인터넷|tv|티비)/i, label:'인터넷·TV 다회선' },
     { re:/초고속\s*인터넷|인터넷\s*단독/, label:'초고속인터넷 단독' },
     { re:/인터넷|와이파이|tv/i, label:'인터넷·TV 결합' },
     { re:/간판/, label:'간판·시트지' },
@@ -13680,6 +13993,20 @@ function parseVoiceText(text){
     if(bestB){ res.region = bestB.r; res.district = bestB.d; res.zone = bestB.z; matched = true; }
   }
   if(!matched){
+    /* 시 이름만 말한 경우(예: 천안) — 구가 여러 개면 구를 단정하지 않고 시 단위로 보존한다 */
+    var bestCity = null;
+    Object.keys(KR_CITY_ALIAS).forEach(function(k){
+      if(k.length >= 2 && t.indexOf(k) >= 0 && (!bestCity || k.length > bestCity.k.length)) bestCity = { k:k, v:KR_CITY_ALIAS[k] };
+    });
+    if(bestCity){
+      res.region = bestCity.v.r;
+      res.district = bestCity.v.names.length === 1 ? bestCity.v.names[0] : '';
+      res.zone = bestCity.v.names.length === 1 ? pickZoneOf(KR_CITY_ALIAS[bestCity.k].dist ? KR_CITY_ALIAS[bestCity.k].dist : { z:[] }, t) : bestCity.k;
+      res.city = bestCity.k;
+      matched = true;
+    }
+  }
+  if(!matched){
     /* 생활권(동·읍·면) 이름으로 매칭 — 예: 두정, 판교, 탕정, 중문·대포 */
     var bestZ = null;
     KR_DATA.forEach(function(s){ s.d.forEach(function(d){
@@ -13712,9 +14039,9 @@ function runVoiceAnalyze(text){
     state.c.other = otherCat(res.label);
     var cat = state.c.other;
     if(res.scaleIdx >= cat.scales.length) res.scaleIdx = cat.scales.length - 1;
-    openScan('__other', 'voice', { voiceText:raw, scaleIdx:res.scaleIdx, sched:res.sched, region:res.region, district:res.district, zone:res.zone, budget:res.budget });
+    openScan('__other', 'voice', { facts:factsForVoiceLabel(res.label, raw), voiceText:raw, scaleIdx:res.scaleIdx, sched:res.sched, region:res.region, district:res.district, zone:res.zone, budget:res.budget });
   } else {
-    openScan('home', 'voice', { voiceText:raw, scaleIdx:res.scaleIdx, sched:res.sched, region:res.region, district:res.district, zone:res.zone, budget:res.budget });
+    openScan('home', 'voice', { facts:parseFacts(raw), voiceText:raw, scaleIdx:res.scaleIdx, sched:res.sched, region:res.region, district:res.district, zone:res.zone, budget:res.budget });
   }
 }
 
@@ -13920,7 +14247,7 @@ function customerProgressInfo(){
   var stageLabels = [r.status || '요청 접수', '입찰 진행 중 · 업체 확인 대기', (r.selected ? '업체 선정 완료 · 계약 준비' : '입찰 비교 중'), '계약서 작성 · 서명 대기', '계약 완료 · 사후 관리'];
   var statusLabel = stageLabels[stage] || '진행 중';
   var nextLabel = '입찰 현황 보기', action = 'goAuction';
-  if(stage === 0){ nextLabel = '입찰 현황 보기'; action = 'goAuction'; }
+  if(stage === 0){ nextLabel = isSent(r) ? '입찰 현황 보기' : '이어서 작성'; action = 'goAuction'; }
   else if(stage === 1){ nextLabel = '입찰 비교 보기'; action = 'goCompare'; }
   else if(stage === 2){ nextLabel = r.selected ? '계약서 작성하기' : '입찰 비교 보기'; action = r.selected ? 'goContract' : 'goCompare'; }
   else if(stage === 3){ nextLabel = '계약서 확인 · 서명'; action = 'goContract'; }
@@ -13954,7 +14281,7 @@ function customerProgressAct(action){
   if(!action) return;
   if(action === 'openVault'){ state.mpMainTab = 'activity'; state.mpTab = 'vault'; openModal({ type:'mypage' }); return; }
   var c = state.c;
-  if(!c.request){ showToast('진행 중인 요청이 아직 없어요'); return; }
+  if(!c.request || (activeCustomerReq() && !isSent(activeCustomerReq()))){ var ar = activeCustomerReq(); if(ar){ resumeRequest(ar.id); return; } showToast('진행 중인 요청이 아직 없어요'); return; }
   if(action === 'goAuction'){ if(c.step !== 3) goStep(3); else window.scrollTo(0, 0); return; }
   if(action === 'goCompare'){ if(c.step !== 4) goStep(4); else window.scrollTo(0, 0); return; }
   if(action === 'goContract'){
@@ -13971,7 +14298,7 @@ function uxReqValidate(){
   if(!cat || !cat.industries || !cat.industries[c.indIdx]) errs.push('필수 선택 누락 — ' + ((cat && cat.pickLabel) ? cat.pickLabel : '대상·공간') + '을(를) 하나 선택해 주세요.');
   if(!cat || !cat.scales || !cat.scales[c.scaleIdx]) errs.push('필수 선택 누락 — ' + ((cat && cat.scaleLabel) ? cat.scaleLabel : '상품군·세부 범위') + '을(를) 하나 선택해 주세요.');
   var d = c.details || {};
-  if(d.sched && SCHED_OPTS.indexOf(d.sched) < 0) errs.push('희망 일정을 다시 선택해 주세요.');
+  if(d.sched && SCHED_OPTS.indexOf(d.sched) < 0 && !/^\d{1,2}\s*월\s*\d{1,2}\s*일$/.test(String(d.sched).trim())) errs.push('희망 일정을 다시 선택해 주세요.');
   if(d.budget && BUDGET_OPTS.indexOf(d.budget) < 0) errs.push('희망 예산 범위를 다시 선택해 주세요.');
   if(d.region && REGION_OPTS.indexOf(d.region) < 0) errs.push('견적 받을 권역을 다시 선택해 주세요.');
   if(d.district && !d.region) errs.push('시·도를 먼저 선택해 주세요.');
@@ -14000,7 +14327,7 @@ function readReqDraft(){
   if(catId !== '__other' && !CATS[catId]){ safeStorageRemove(DRAFT_KEY); return null; }
   if(catId === '__other' && !d.otherLabel){ safeStorageRemove(DRAFT_KEY); return null; }
   var out = {
-    v: 1, catId: catId, otherLabel: String(d.otherLabel || '').slice(0, 40),
+    v: 1, requestId: String(d.requestId || ''), facts: d.facts || null, catId: catId, otherLabel: String(d.otherLabel || '').slice(0, 40),
     mode: (d.mode === 'photo' || d.mode === 'voice') ? d.mode : 'card',
     indIdx: Math.max(0, Math.floor(Number(d.indIdx) || 0)),
     scaleIdx: Math.max(0, Math.floor(Number(d.scaleIdx) || 0)),
@@ -14018,12 +14345,13 @@ function readReqDraft(){
 function saveReqDraft(){
   try{
     var c = state.c;
-    if(state.role !== 'customer' || c.step !== 2 || !c.catId) return;
+    if(state.role !== 'customer' || (c.step !== 2 && c.step !== 3) || !c.catId || c.started) return;
     var cat = getCat();
     if(!cat || !cat.industries || !cat.industries[c.indIdx] || !cat.scales || !cat.scales[c.scaleIdx]) return;
+    c.facts = sanitizeFactsForCat(cat, c.facts);
     var data = {
-      v: 1, catId: c.catId, otherLabel: (c.catId === '__other' && c.other) ? String(c.other.name || '') : '',
-      mode: c.mode || 'card', indIdx: c.indIdx, scaleIdx: c.scaleIdx,
+      v: 1, requestId: c.requestId || '', catId: c.catId, otherLabel: (c.catId === '__other' && c.other) ? String(c.other.name || '') : '',
+      mode: c.mode || 'card', indIdx: c.indIdx, scaleIdx: c.scaleIdx, facts: sanitizeFactsForCat(cat, c.facts),
       designOpts: JSON.parse(JSON.stringify(c.designOpts || {})),
       traps: c.traps ? c.traps.slice() : null,
       details: { sched:(c.details && c.details.sched) || '', region:(c.details && c.details.region) || '', district:(c.details && c.details.district) || '', zone:(c.details && c.details.zone) || '', budget:(c.details && c.details.budget) || '', memo: String((c.details && c.details.memo) || '').slice(0, 80), carModel: String((c.details && c.details.carModel) || '').slice(0, 40) },
@@ -14069,7 +14397,8 @@ function resumeReqDraft(){
   state.c.photoUrl = null;
   state.c.other = (d.catId === '__other') ? otherCat(d.otherLabel) : null;
   state.c.voiceText = null;
-  openScan(d.catId, d.mode || 'card', { details: d.details, indIdx: d.indIdx, scaleIdx: d.scaleIdx, designOpts: d.designOpts, traps: d.traps });
+  openScan(d.catId, d.mode || 'card', { facts: d.facts, details: d.details, indIdx: d.indIdx, scaleIdx: d.scaleIdx, designOpts: d.designOpts, traps: d.traps });
+  if(findReq(d.requestId)) state.c.requestId = d.requestId;
   showToast('임시저장한 견적을 불러왔어요 · 이어서 작성하세요');
 }
 
@@ -14330,7 +14659,15 @@ try{
     state: state, GATE_LOGS: (typeof GATE_LOGS !== 'undefined' ? GATE_LOGS : null),
     aiSearchPick:aiSearchPick, otherCat:otherCat, profileFor:profileFor, pinsForScene:pinsForScene, sceneKeyOf:sceneKeyOf, SCAN_3D:SCAN_3D,
     scanSceneKeyFor:scanSceneKeyFor, scanBadgesFor:scanBadgesFor, SCAN_BADGE_OVERRIDES:SCAN_BADGE_OVERRIDES, aiChipsFor:aiChipsFor,
-    hoguJudge:hoguJudge, HOGU_DB:HOGU_DB, hoguHtml:hoguHtml };
+    hoguJudge:hoguJudge, HOGU_DB:HOGU_DB, hoguHtml:hoguHtml,
+    OTHER_GROUPS:OTHER_GROUPS, GROUP_TAB:GROUP_TAB, MATCH_CATS:MATCH_CATS, MATCH_KEYS:MATCH_KEYS, GROUP_TO_CAT_KEY:GROUP_TO_CAT_KEY,
+    catKeyForRequest:catKeyForRequest, catKeyForCat:catKeyForCat, sanitizeFactsForCat:sanitizeFactsForCat, factsAllowedForCat:factsAllowedForCat,
+    parseFacts:parseFacts, parseMoveFacts:parseMoveFacts, parseVoiceText:parseVoiceText, factLines:factLines, factsForVoiceLabel:factsForVoiceLabel,
+    matchCall:matchCall, getVendorCalls:getVendorCalls, openScan:openScan, buildRequest:buildRequest, dispatch:dispatch, findReq:findReq, isSent:isSent,
+    resumeRequest:resumeRequest, saveReqDraft:saveReqDraft, readReqDraft:readReqDraft, clearReqDraft:clearReqDraft, startQuoteFromHogu:startQuoteFromHogu,
+    openQuoteForText:openQuoteForText, reqConflicts:reqConflicts, contractFieldOf:contractFieldOf, contractProfileForReq:contractProfileForReq,
+    bidDetailSpecFor:bidDetailSpecFor, bidDetailCtxFromReq:bidDetailCtxFromReq, goStep:goStep, setRole:setRole, openMatch:openMatch, matchSummary:matchSummary,
+    renderVendor:renderVendor, renderCustomer:renderCustomer, clearTimers:clearTimers, freshCustomer:freshCustomer, upsertRequest:upsertRequest, persistReqs:persistReqs, telecomOfficialQuote:telecomOfficialQuote, applyFactsPicks:applyFactsPicks };
 }catch(eUxW){}
 /* 렌더러 안전 래퍼 — 예외가 나도 화면이 먹통이 되지 않게(오류는 콘솔에 남김) */
 (function(){
@@ -14761,7 +15098,8 @@ function openQuoteForText(text, amount, memo, opts){
   var s = String(text || '');
   var label = guessOtherLabel(s);
   var m = String(memo || '').slice(0, 80);
-  var presets = { details:{ memo:m } };           /* 희망 예산은 비워 둡니다 — 사례 금액을 새 예산으로 쓰지 않아요 */
+  var carry = (opts && opts.fromCase) ? '' : m;
+  var presets = { details:{ memo:carry } };           /* 희망 예산은 비워 둡니다 — 사례 금액을 새 예산으로 쓰지 않아요 */
   if(opts && opts.fromCase){
     var ov = designOptsFromCaseText(label, s + ' ' + m);
     if(ov) presets.designOpts = ov;
@@ -15142,6 +15480,11 @@ function contractFieldOf(ctx){
   if(r.catId === 'auto' || /자동차|판금|도색|타이어|소모품|광택|디테일링|썬팅|PPF|중고차|신차|장기렌트|블랙박스/.test(t) || grp === 'mobility') return 'auto';
   if((ctx && ctx.isWired) || /인터넷|TV 결합|초고속인터넷|인터넷전화|키폰|오피스넷|기업 인터넷|다회선|가전 렌탈/.test(t) || grp === 'wired') return 'telecom';
   if(r.catId === 'interior' || /인테리어|도배|장판|욕실|수전|(?<!스)타일|주방|중문|샷시|창호|리모델링|도어락|커튼|줄눈|집수리/.test(t) || grp === 'living') return 'interior';
+  if(grp === 'care' || r.catId === 'moving' || /포장이사|원룸·소형 이사|용달|소운반/.test(t)){
+    if(/청소|정리수납|방역|소독|에어컨|세탁기/.test(t) && !/이사|용달|소운반|원룸|포장/.test(t)) return 'clean';
+    if(/수리|AS/.test(t) && !/이사|용달|소운반|포장/.test(t)) return 'general';
+    return 'moving';
+  }
   if(r.catId === 'startup' || /창업|매장|음식점|포스|키오스크|간판|시트지|식자재|도매|물류|창고|사무실 이전|B2B/.test(t) || grp === 'biz') return 'startup';
   if(r.catId === 'fortune' || /사주|운세|궁합|택일|작명|개명|타로|심리|고민 상담|신점/.test(t) || grp === 'fortune') return 'fortune';
   if(grp === 'pet' || /반려동물|애견|강아지|고양이|펫시터|펫호텔|산책|돌봄|목욕|스파/.test(t)) return 'pet';
@@ -15260,6 +15603,15 @@ function buildContractProfile(ctx){
       ['포함 품목', (isPet ? '픽업·보관·의식·용품' : '운구·보관·의식·용품') + ' 등 포함 품목을 계약서에 명시해요.'],
       ['추가 비용 사전 고지', '추가 의식·용품 비용은 진행 전 고지하고 동의받은 경우에만 청구해요.'],
       ['취소·환불', '진행 단계별 취소·환불 기준을 미리 정해요.']
+    ];
+  } else if(key === 'moving'){
+    P.label = '이사·운송'; P.badge = '핵심 특약';
+    P.points = [
+      ['이사 범위·짐량', '출발·도착지, 평수, 짐량과 작업 인원 포함 범위를 계약서에 명시해요.'],
+      ['사다리차·운반비', '사다리차·계단 운반·엘리베이터 이용료 포함 여부를 미리 확인해요.'],
+      ['포장·에어컨', '포장 재료비, 에어컨 탈부착·커튼 설치는 포함 여부와 추가 요금을 명시해요.'],
+      ['당일 추가금 금지', '현장에서 추가된 짐·작업은 고객 서면 동의 후에만 청구해요.'],
+      ['지연·파손 배상', '지연·파손·분실 배상 기준과 접수 절차를 계약서에 적어요.']
     ];
   } else if(key === 'startup'){
     P.label = '창업·B2B'; P.badge = '핵심 특약';
@@ -15621,7 +15973,7 @@ panelC.addEventListener('click', function(e){
     if(reqErrs.length){ showDesignErr(reqErrs); var ebx = document.getElementById('designErr'); if(ebx && ebx.scrollIntoView){ try{ ebx.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(e){} } return; }
     showDesignErr(null);
     var btnA = t.closest('#toAuction'); if(btnA){ btnA.style.opacity = '.6'; btnA.setAttribute('aria-busy', 'true'); }
-    buildRequest(); clearReqDraft(); awardAction('request'); goStep(3);
+    buildRequest(); saveReqDraft(); goStep(3);
     return;
   }
   var rcf = t.closest('[data-rc-fix]'); if(rcf){ applyConflictFix(rcf.getAttribute('data-rc-fix')); return; }
@@ -15812,6 +16164,7 @@ modalSheetEl.addEventListener('click', function(e){
   /* mypage */
   var jt = t.closest('[data-jsi-toggle]');
   if(jt){ state.jsiOpen = !state.jsiOpen; var jd = document.getElementById('myJinsimDetail'); if(jd) jd.hidden = !state.jsiOpen; jt.setAttribute('aria-expanded', state.jsiOpen ? 'true' : 'false'); var jb = jt.querySelector('b'), js = jt.querySelector('span'); if(jb) jb.textContent = state.jsiOpen ? '기준 접기' : '기준 · 정책 보기'; if(js) js.textContent = state.jsiOpen ? '▴' : '▾'; return; }
+  var cq = t.closest('[data-cancelreq]'); if(cq){ cancelRequest(cq.dataset.cancelreq); openModal({ type:'mypage' }); return; }
   var mq = t.closest('[data-myreq]'); if(mq){ resumeRequest(mq.dataset.myreq); return; }
   var fo = t.closest('[data-fav-open]'); if(fo){ var fid = fo.dataset.favOpen; closeAllModals(); openDeal(fid); return; }
   var ro = t.closest('[data-recent-open]'); if(ro){ openRecent(+ro.dataset.recentOpen); return; }
@@ -17022,6 +17375,13 @@ setRole('customer');
 renderCustomer();
 window.addEventListener('resize', function(){ layoutScanPins(); });
 
+(function(){
+  var saved = safeStorageGet(LIST_KEY, []);
+  if(!Array.isArray(saved) || !saved.length) return;
+  state.myRequests = saved.filter(function(x){ return x && x.id && x.catId; });
+  state.myRequests.forEach(function(x){ state.reqSeq = Math.max(state.reqSeq || 0, Number(String(x.id).slice(2)) || 0); });
+  updateMyPageBadge(); renderCustomer();
+})();
 })();
 </script>
 <script>
