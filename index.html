@@ -6683,7 +6683,7 @@ var SEARCH_EXTRA = {
   '욕실·수전·타일':'화장실 타일 화장실 욕실 타일 수전 화장실 공사',
   '중문·샷시·창호':'방충망 중문 샷시 창호 방충망 교체',
   'CCTV·보안':'CCTV 설치 씨씨티비 CCTV 보안 카메라 방범',
-  '수리·AS':'TV 수리 에어컨 수리 세탁기 수리 냉장고 수리 AS 에이에스 가전수리 수리 냉장고 보일러 조명 전기 생활 수리',
+  '수리·AS':'TV 수리 에어컨 수리 세탁기 수리 냉장고 수리 AS 에이에스 가전수리 수리 냉장고 보일러 조명 전기 생활 수리 생활가전',
   '공유기·와이파이':'공유기 설치 와이파이 설치 공유기 와이파이 메쉬 공유기 무선 공유기',
   '헤어·커트·펌':'미용 헤어 미용실 커트 펌 염색 탈색 클리닉',
   '영상 편집·촬영':'영상 영상 편집 영상 촬영 영상 제작',
@@ -6704,7 +6704,7 @@ var SEARCH_EXTRA = {
   '블랙박스 설치':'블랙박스 블랙박스 설치',
   '썬팅·PPF':'썬팅 PPF',
   '판금·도색':'범퍼 판금 도색',
-  '가전 렌탈':'가전 렌탈 에어컨 렌탈 정수기 렌탈'
+  '가전 렌탈':'가전 렌탈 에어컨 렌탈 정수기 렌탈 생활가전'
 };
 var SEARCH_ALIAS = {
   '네트워크':'구내 랜공사', '네트워크공사':'구내 랜공사', '사무실랜공사':'구내 랜공사', '랜공사':'구내 랜공사', '구내랜공사':'구내 랜공사',
@@ -6733,6 +6733,19 @@ var SEARCH_ALIAS = {
 };
 function searchNorm(s){ return String(s || '').toLowerCase().replace(/\s+/g, ''); }
 function searchTokens(q){ return String(q || '').toLowerCase().split(/[\s,]+/).filter(function(t){ return t.length >= 2; }); }
+/* 2027-01-02 AG-028 · '견적·비교·가격·비용·추천' 같은 범용 의도어는 품목 토큰 매칭에서 제외한다.
+   (예: '포장이사 견적 비교'의 '비교'가 휴대폰·신차·중고차 체크포인트 문구와 겹쳐 오매칭되던 문제 방지.
+    의도어만으로 된 검색어는 기존과 동일하게 처리한다.) */
+var SEARCH_INTENT_WORDS = ['견적','비교','가격','비용','추천','시세','상담','업체','최저가','후기','정보','조회','순위','가성비','알아보기','견적비교','가격비교'];
+function searchIntentWord(tok){
+  if(SEARCH_INTENT_WORDS.indexOf(tok) >= 0) return true;
+  return tok.replace(/가격|비교|견적|비용|추천|시세|상담|업체|최저가|후기|정보|조회|순위|가성비|알아보기/g, '') === '';
+}
+function searchTokensMeaningful(q){
+  var raw = searchTokens(q);
+  var out = raw.filter(function(t){ return !searchIntentWord(t); });
+  return out.length ? out : raw;
+}
 function searchWords(s){ return String(s || '').toLowerCase().split(/[\s·\/,()\[\]+|]+/).filter(function(w){ return w.length >= 1; }); }
 function searchWordHit(tok, words){
   var best = 0;
@@ -6762,7 +6775,7 @@ function searchLabelHit(ql, label){
 function aiSearchPick(q){
   q = String(q || '').trim();
   if(!q) return null;
-  var ql = searchNorm(q), toks = searchTokens(q);
+  var ql = searchNorm(q), toks = searchTokensMeaningful(q);
   if(SEARCH_ALIAS[ql]){
     var al = SEARCH_ALIAS[ql], af = findOther(al);
     if(af && af.item && af.item.label === al) return { type:'item', label:al };
@@ -8078,7 +8091,7 @@ function renderMore(){
   }
   var totalItems = 0;
   OTHER_GROUPS.forEach(function(g){ totalItems += g.items.length; });
-  var qn = searchNorm(q), toks = searchTokens(q), strictOn = true;
+  var qn = searchNorm(q), toks = searchTokensMeaningful(q), strictOn = true;
   if(q){
     var strictHit = 0;
     OTHER_GROUPS.forEach(function(g){ g.items.forEach(function(o){ if(moreItemHit(o, qn, toks, true)) strictHit++; }); });
