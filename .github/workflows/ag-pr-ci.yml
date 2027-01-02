@@ -1,0 +1,89 @@
+name: AG-005 PR & Branch CI (no main required)
+
+on:
+  pull_request:
+    branches:
+      - dev
+  push:
+    branches:
+      - 'feat/ag-005-auto-collab'
+
+permissions: {}
+
+concurrency:
+  group: ag005-pr-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Verify AG-005 guards, workflows, and smoke QA (SCRIPT_ONLY)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout target commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Run unit & fault-injection test suite (stdlib)
+        run: |
+          python3 -m unittest discover -s tests/ag005 -p 'test_*.py' -v
+
+      - name: Validate & security-lint workflow YAML files
+        run: |
+          python3 scripts/ag005/validate_workflows.py .github/workflows/*.yml
+
+      - name: Scan AG-005 files for accidental secrets
+        run: |
+          python3 scripts/ag005/secret_scan.py \
+            .github/workflows/*.yml \
+            scripts/ag005/*.py \
+            tests/ag005/*.py \
+            docs/ag005/*.md
+
+      - name: Run free-tier AI compatibility dry-run (no API call)
+        run: |
+          mkdir -p artifacts
+          python3 scripts/ag005/check_ai_compat.py --mode dry-run --out artifacts/ai-compat-dry-run.json
+
+      - name: Install Playwright (free local Chromium, no paid APIs)
+        run: |
+          python3 -m pip install --disable-pip-version-check playwright
+          python3 -m playwright install chromium
+
+      - name: Run headless PC & mobile smoke QA
+        id: qa
+        run: |
+          mkdir -p artifacts
+          python3 scripts/ag005/qa_smoke.py \
+            --site-dir . \
+            --task-id AG-005 \
+            --target-commit "${{ github.sha }}" \
+            --out artifacts/qa-smoke-result.json
+
+      - name: Enforce fail-closed result gate
+        if: always()
+        run: |
+          python3 scripts/ag005/result_gate.py \
+            --result-path artifacts/qa-smoke-result.json \
+            --expected-commit "${{ github.sha }}" \
+            --expected-task-id AG-005 \
+            --min-tests 10 \
+            --verdict-out artifacts/verdict.json
+
+      - name: Upload sanitized CI artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ag005-pr-ci-report
+          path: artifacts/verdict.json
+          if-no-files-found: warn
+          retention-days: 7
