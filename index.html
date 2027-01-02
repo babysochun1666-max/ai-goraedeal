@@ -1486,6 +1486,9 @@ body[data-role="admin"] .auth-btn{background:rgba(255,255,255,.07);border-color:
 .auth-priv svg{width:13px;height:13px;flex:none;color:#8FA3C2;margin-top:1px}
 .auth-hint{margin:7px 2px 0;font-size:10.5px;font-weight:600;color:#8FA3C2;line-height:1.45;text-align:center}
 .auth-hint b{color:#F0E1C2}
+.auth-demo-notice{display:flex;flex-direction:column;gap:2px;margin:10px 0 2px;padding:10px 12px;border-radius:12px;border:1px solid rgba(232,201,126,.45);background:rgba(232,201,126,.10);color:#FAF5E9;font-size:11.5px;font-weight:700;line-height:1.5;letter-spacing:-.01em;word-break:keep-all}
+.auth-demo-notice b{font-size:10.5px;font-weight:800;color:var(--mint2);letter-spacing:.02em}
+.auth-demo-notice.is-blocked{border-color:rgba(255,138,92,.65);background:rgba(255,138,92,.14)}
 .auth-file{display:flex;align-items:center;gap:9px;position:relative;min-height:54px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1.5px dashed rgba(255,255,255,.22);overflow:hidden;cursor:pointer}
 .auth-file.has{border-style:solid;border-color:rgba(232,201,126,.55);background:rgba(232,201,126,.08)}
 .auth-file>span{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(232,201,126,.14);color:var(--mint2);flex:none}
@@ -4675,6 +4678,16 @@ body[data-role="customer"] #cHome .cats#cats6 .cat.cat-all.cat-all .cat-all-tx s
 <script>
 (function(){
 'use strict';
+
+/* ================= 데모 인증 모드 플래그 (AG-008) =================
+   실제 서버 인증(무료 Supabase Auth 등) 연동 전까지 DEMO_MODE = true.
+   - true 인 동안에는 이름·연락처 로그인, 고객 가입, 업체 가입, 휴대폰 인증번호 어느 경로도
+     로그인·가입 성공(state.auth.loggedIn = true / cPhoneOk = true)으로 처리하지 않고
+     쉬운 한글 안내만 표시한다.
+   - 서버 인증 연결 시: DEMO_MODE = false 로 바꾸고 authLoginSubmit / authCustomerSubmit /
+     authVendorSubmit / auCodeSend·auCodeOk 의 DEMO_MODE 가드 자리에 실제 인증 호출을 넣는다. */
+var DEMO_MODE = true;
+var DEMO_AUTH_NOTICE = '현재 데모 체험 모드 — 실제 회원가입·로그인은 서버 연동 후 열립니다';
 
 /* ================= helpers ================= */
 var $ = function(s){ return document.querySelector(s); };
@@ -14687,7 +14700,7 @@ try{
     customerProgressInfo:customerProgressInfo, activeCustomerReq:activeCustomerReq, BID_TPL:BID_TPL,
     admCsvExport:admCsvExport, admCsvRows:admCsvRows, admVendFiltered:admVendFiltered, admReqFiltered:admReqFiltered, admLogFiltered:admLogFiltered,
     subDaysLeft:subDaysLeft, hideToast:hideToast, showBidErr:showBidErr, onBidAmtInput:onBidAmtInput,
-    state: state, GATE_LOGS: (typeof GATE_LOGS !== 'undefined' ? GATE_LOGS : null),
+    state: state, GATE_LOGS: (typeof GATE_LOGS !== 'undefined' ? GATE_LOGS : null), DEMO_MODE: DEMO_MODE, DEMO_AUTH_NOTICE: DEMO_AUTH_NOTICE,
     aiSearchPick:aiSearchPick, otherCat:otherCat, profileFor:profileFor, pinsForScene:pinsForScene, sceneKeyOf:sceneKeyOf, SCAN_3D:SCAN_3D,
     scanSceneKeyFor:scanSceneKeyFor, scanBadgesFor:scanBadgesFor, SCAN_BADGE_OVERRIDES:SCAN_BADGE_OVERRIDES, aiChipsFor:aiChipsFor,
     hoguJudge:hoguJudge, HOGU_DB:HOGU_DB, hoguHtml:hoguHtml,
@@ -16084,7 +16097,7 @@ modalSheetEl.addEventListener('click', function(e){
   }
   /* auth */
   var atab = t.closest('[data-authtab]');
-  if(atab){ authSyncDraft(); state.authDraft.tab = atab.dataset.authtab; renderModal(); return; }
+  if(atab){ authSyncDraft(); state.authDraft.tab = atab.dataset.authtab; state.authDraft.demoBlocked=''; renderModal(); return; }
   var acat = t.closest('[data-authcat]');
   if(acat && state.authDraft){
     authSyncDraft();
@@ -16142,10 +16155,10 @@ modalSheetEl.addEventListener('click', function(e){
   if(atg && state.authDraft){ authSyncDraft(); var tk = atg.dataset.authtoggle; state.authDraft[tk] = !state.authDraft[tk]; renderModal(); return; }
   var alk = t.closest('[data-authlkind]');
   if(alk && state.authDraft){ authSyncDraft(); state.authDraft.lKind = alk.dataset.authlkind; state.authDraft.lName = state.auth.loggedIn ? (alk.dataset.authlkind === 'vendor' ? state.auth.vendor.name : state.auth.customer.name) : ''; state.authDraft.lPhone = state.auth.loggedIn ? (alk.dataset.authlkind === 'vendor' ? state.auth.vendor.phone : state.auth.customer.phone) : ''; renderModal(); return; }
-  if(t.closest('#auCodeSend')){ authSyncDraft(); var ph = (state.authDraft.cPhone || '').replace(/\D/g, ''); if(ph.length < 10){ showToast('휴대폰 번호를 먼저 입력해 주세요'); return; } state.authDraft.cCodeSent = true; state.authDraft.cPhoneOk = false; state.authDraft.cCodeHint = '데모 인증번호 123456 을 입력해 주세요'; renderModal(); showToast('인증번호를 발송했어요 (데모 123456)'); return; }
+  if(t.closest('#auCodeSend')){ authSyncDraft(); if(DEMO_MODE){ demoAuthBlock('otp'); return; } /* 서버 인증 연동 지점: 실제 SMS 발송 API 성공 응답을 받은 뒤에만 cCodeSent = true */ var ph = (state.authDraft.cPhone || '').replace(/\D/g, ''); if(ph.length < 10){ showToast('휴대폰 번호를 먼저 입력해 주세요'); return; } state.authDraft.cCodeSent = false; state.authDraft.cPhoneOk = false; state.authDraft.cCodeHint = '휴대폰 본인인증은 서버 연동 후 열립니다'; renderModal(); showToast(DEMO_AUTH_NOTICE); return; }
   var snsB = t.closest('[data-sns]');
-  if(snsB){ showToast(snsB.dataset.sns + ' 1초 가입 (미리보기) — 실제 외부 로그인 미연동 · 휴대폰 본인인증은 견적·계약 시에만'); return; }
-  if(t.closest('#auCodeOk')){ authSyncDraft(); if((state.authDraft.cCode || '').trim() === '123456'){ state.authDraft.cPhoneOk = true; state.authDraft.cCodeHint = '휴대폰 인증이 완료됐어요'; renderModal(); } else { state.authDraft.cCodeHint = '데모 인증번호는 123456 입니다'; renderModal(); showToast('인증번호를 확인해 주세요 (데모 123456)'); } return; }
+  if(snsB){ if(DEMO_MODE){ demoAuthBlock('sns'); return; } showToast(snsB.dataset.sns + ' 가입 — 실제 외부 로그인 연동 후 사용할 수 있어요'); return; }
+  if(t.closest('#auCodeOk')){ authSyncDraft(); if(DEMO_MODE || !state.authDraft){ demoAuthBlock('otp'); return; } /* 서버 인증 연동 지점: 실제 서버 인증 API가 코드 일치를 확인한 경우에만 cPhoneOk = true (데모 고정 인증번호 수용 경로 제거) */ state.authDraft.cPhoneOk = false; state.authDraft.cCodeHint = '휴대폰 본인인증은 서버 연동 후 열립니다'; renderModal(); showToast(DEMO_AUTH_NOTICE); return; }
   if(t.closest('#auCustomerSubmit')){ authCustomerSubmit(); return; }
   if(t.closest('#auVendorSubmit')){ authVendorSubmit(); return; }
   if(t.closest('#auLoginSubmit')){ authLoginSubmit(); return; }
@@ -16359,7 +16372,7 @@ function authFreshDraft(tab){
     cRegion:'', cDistrict:'', cZone:'', cRegQuery:'',
     vName:'', vCeo:'', vBiz:'', vPhone:'', vCats:[], vRegion:'', vDistrict:'', vZone:'', vRegQuery:'', vFile:'', vFileSize:0,
     vLicense:false, vLicenseFile:'', vLicenseSize:0, vAgree:false, vKccPledge:false, vTelecomNo:'', vTelecomAgree:false,
-    lKind:'customer', lName:'', lPhone:'' };
+    lKind:'customer', lName:'', lPhone:'', demoBlocked:'' };
 }
 /* 회원가입 활동 권역 선택 — 시/도 → 시·군·구 → 세부 생활권 (전국 통합 행정구역 데이터 공용) + 실시간 지역 검색 */
 function authRegionHitsHtml(p){
@@ -16448,7 +16461,7 @@ function authSheetHtml(){
       '<div class="auth-sec"><label class="auth-lb">이름 <b>필수</b></label><input class="vs-input" id="auCName" maxlength="20" placeholder="예: 홍길동" value="' + esc(d.cName) + '"></div>' +
       '<div class="auth-sec"><label class="auth-lb">휴대폰 번호 <b>필수</b></label>' +
         '<div class="auth-row"><input class="vs-input" id="auCPhone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-XXXX-XXXX" value="' + esc(d.cPhone) + '"><button type="button" class="auth-mini" id="auCodeSend">' + (d.cCodeSent ? '재발송' : '인증번호') + '</button></div>' +
-        (d.cCodeSent ? '<div class="auth-row" style="margin-top:7px"><input class="vs-input" id="auCCode" inputmode="numeric" maxlength="6" placeholder="인증번호 6자리 (데모 123456)" value="' + esc(d.cCode) + '"><button type="button" class="auth-mini" id="auCodeOk">' + (d.cPhoneOk ? '인증 완료 ✓' : '확인') + '</button></div>' + (d.cCodeHint ? '<p class="auth-hint">' + esc(d.cCodeHint) + '</p>' : '') : '') +
+        (d.cCodeSent ? '<div class="auth-row" style="margin-top:7px"><input class="vs-input" id="auCCode" inputmode="numeric" maxlength="6" placeholder="인증번호 6자리" value="' + esc(d.cCode) + '"><button type="button" class="auth-mini" id="auCodeOk">' + (d.cPhoneOk ? '인증 완료 ✓' : '확인') + '</button></div>' + (d.cCodeHint ? '<p class="auth-hint">' + esc(d.cCodeHint) + '</p>' : '') : '') +
       '</div>' +
       '<div class="auth-sec"><label class="auth-lb">이메일 <span>선택</span></label><input class="vs-input" id="auCEmail" type="email" maxlength="40" placeholder="이메일 주소 입력" value="' + esc(d.cEmail) + '"></div>' +
       '<div class="auth-sec"><label class="auth-lb">주로 이용하는 권역 <span>선택 · 시/도 → 시·군·구 → 생활권</span></label>' +
@@ -16497,11 +16510,11 @@ function authSheetHtml(){
       '<div class="auth-sec"><label class="auth-lb">' + (d.lKind === 'vendor' ? '업체명' : '이름') + '</label><input class="vs-input" id="auLName" maxlength="30" placeholder="' + (d.lKind === 'vendor' ? '예: 오로라 파트너스' : '예: 홍길동') + '" value="' + esc(d.lName) + '"></div>' +
       '<div class="auth-sec"><label class="auth-lb">연락처</label><input class="vs-input" id="auLPhone" type="tel" maxlength="13" placeholder="010-XXXX-XXXX" value="' + esc(d.lPhone) + '"></div>' +
       '<button type="button" class="cta orange" id="auLoginSubmit">로그인 <span class="cta-ar">→</span></button>' +
-      '<p class="auth-hint">' + (state.auth.loggedIn ? '데모 계정으로 바로 체험할 수 있어요 · 현재 ' + esc(state.auth.customer.name) + ' 님 로그인 상태' : '로그인이 필요해요 · 이름과 연락처를 입력해 주세요') + '</p>';
+      '<p class="auth-hint">' + (state.auth.loggedIn ? '로그인 상태예요 · 현재 ' + esc(state.auth.kind === 'vendor' ? state.auth.vendor.name : state.auth.customer.name) + ' 님' : (DEMO_MODE ? '지금은 둘러보기만 가능해요 · 로그인·회원가입은 서버 연동 후 열립니다' : '로그인이 필요해요 · 이름과 연락처를 입력해 주세요')) + '</p>';
   }
   return '<div class="sheet-grip"></div>' +
     '<div class="sheet-top"><div><b class="sheet-t">회원가입 · 로그인</b><span class="sheet-s">AI 고래딜 계정</span></div><button type="button" class="sheet-x" data-ms-close aria-label="닫기">' + I.x + '</button></div>' +
-    tabs + body;
+    tabs + authDemoNoticeHtml() + body;
 }
 function authSyncDraft(){
   var d = state.authDraft; if(!d) return;
@@ -16523,8 +16536,24 @@ function authSyncDraft(){
     var bz = document.getElementById('auVBiz'); if(bz && document.activeElement === bz) bz.value = d.vBiz;
   }
 }
+/* AG-008 데모 인증 차단: 성공 처리 대신 시트 안에 명확한 한글 안내를 표시하고 입력값은 유지한다 */
+function demoAuthBlock(kind){
+  var d = state.authDraft;
+  if(d){ d.demoBlocked = kind || 'auth'; if(DEMO_MODE){ d.cPhoneOk = false; d.cCodeSent = false; d.cCode = ''; } }
+  renderModal();
+  showToast(DEMO_AUTH_NOTICE);
+  var n = document.getElementById('auDemoNotice');
+  if(n && n.scrollIntoView){ try{ n.scrollIntoView({ block:'nearest' }); }catch(e){} }
+  return false;
+}
+function authDemoNoticeHtml(){
+  if(!DEMO_MODE) return '';
+  var d = state.authDraft || {};
+  return '<div class="auth-demo-notice' + (d.demoBlocked ? ' is-blocked' : '') + '" id="auDemoNotice" role="alert"><b>데모 체험 모드 안내</b><span>' + esc(DEMO_AUTH_NOTICE) + '</span></div>';
+}
 function authCustomerSubmit(){
   var d = state.authDraft; authSyncDraft();
+  if(DEMO_MODE){ demoAuthBlock('customer'); return; } /* AG-008: 서버 인증 연동 전에는 고객 가입 성공 처리하지 않음 */
   var name = (d.cName || '').trim(), phone = (d.cPhone || '').trim();
   if(!name){ var n = document.getElementById('auCName'); if(n) n.focus(); showToast('이름을 입력해 주세요'); return; }
   if(phone.replace(/\D/g, '').length < 10){ var p = document.getElementById('auCPhone'); if(p) p.focus(); showToast('휴대폰 번호를 확인해 주세요'); return; }
@@ -16541,6 +16570,7 @@ function authCustomerSubmit(){
 }
 function authVendorSubmit(){
   var d = state.authDraft; authSyncDraft();
+  if(DEMO_MODE){ demoAuthBlock('vendor'); return; } /* AG-008: 서버 인증 연동 전에는 업체 가입 성공 처리하지 않음 */
   if(!(d.vName || '').trim()){ var e1 = document.getElementById('auVName'); if(e1) e1.focus(); showToast('업체명을 입력해 주세요'); return; }
   if(!(d.vCeo || '').trim()){ showToast('대표자명을 입력해 주세요'); return; }
   if((d.vBiz || '').replace(/\D/g, '').length !== 10){ showToast('사업자등록번호 10자리를 확인해 주세요'); return; }
@@ -16571,6 +16601,7 @@ function authVendorSubmit(){
 }
 function authLoginSubmit(){
   var d = state.authDraft; authSyncDraft();
+  if(DEMO_MODE){ demoAuthBlock('login'); return; } /* AG-008: 서버 인증 연동 전에는 이름·연락처만으로 로그인 성공 처리하지 않음 */
   var name = (d.lName || '').trim();
   if(!name){ var n = document.getElementById('auLName'); if(n) n.focus(); showToast((d.lKind === 'vendor' ? '업체명' : '이름') + '을 입력해 주세요'); return; }
   state.auth.loggedIn = true; state.auth.kind = d.lKind;
