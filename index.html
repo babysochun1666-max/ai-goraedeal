@@ -1486,6 +1486,10 @@ body[data-role="admin"] .auth-btn{background:rgba(255,255,255,.07);border-color:
 .auth-priv svg{width:13px;height:13px;flex:none;color:#8FA3C2;margin-top:1px}
 .auth-hint{margin:7px 2px 0;font-size:10.5px;font-weight:600;color:#8FA3C2;line-height:1.45;text-align:center}
 .auth-hint b{color:#F0E1C2}
+.auth-demo-notice{display:flex;flex-direction:column;gap:2px;margin:10px 0 2px;padding:10px 12px;border-radius:12px;border:1px solid rgba(232,201,126,.45);background:rgba(232,201,126,.10);color:#FAF5E9;font-size:11.5px;font-weight:700;line-height:1.5;letter-spacing:-.01em;word-break:keep-all}
+.auth-demo-notice b{font-size:10.5px;font-weight:800;color:var(--mint2);letter-spacing:.02em}
+.auth-demo-notice.is-blocked{border-color:rgba(255,138,92,.65);background:rgba(255,138,92,.14)}
+.vs-input[data-demo-blocked],input[type=file][data-demo-blocked]{opacity:.55;cursor:not-allowed}
 .auth-file{display:flex;align-items:center;gap:9px;position:relative;min-height:54px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1.5px dashed rgba(255,255,255,.22);overflow:hidden;cursor:pointer}
 .auth-file.has{border-style:solid;border-color:rgba(232,201,126,.55);background:rgba(232,201,126,.08)}
 .auth-file>span{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(232,201,126,.14);color:var(--mint2);flex:none}
@@ -4675,6 +4679,24 @@ body[data-role="customer"] #cHome .cats#cats6 .cat.cat-all.cat-all .cat-all-tx s
 <script>
 (function(){
 'use strict';
+
+/* ================= 데모 인증 모드 플래그 (AG-008) =================
+   실제 서버 인증(무료 Supabase Auth 등) 연동 전까지 DEMO_MODE = true.
+   - true 인 동안에는 이름·연락처 로그인, 고객 가입, 업체 가입, 휴대폰 인증번호 어느 경로도
+     로그인·가입 성공(state.auth.loggedIn = true / cPhoneOk = true)으로 처리하지 않고
+     쉬운 한글 안내만 표시한다.
+   - 서버 인증 연결 시: DEMO_MODE = false 로 바꾸고 authLoginSubmit / authCustomerSubmit /
+     authVendorSubmit / auCodeSend·auCodeOk 의 DEMO_MODE 가드 자리에 실제 인증 호출을 넣는다. */
+var DEMO_MODE = true;
+var DEMO_AUTH_NOTICE = '현재 데모 체험 모드 — 실제 회원가입·로그인은 서버 연동 후 열립니다';
+var AUTH_SERVER_REQUIRED_NOTICE = '서버 인증 확인 전에는 로그인·회원가입을 처리할 수 없어요';
+var DEMO_PRIVACY_NOTICE = '데모 체험 모드에서는 실제 이름·연락처·사업자번호·파일을 입력할 수 없어요';
+/* AG-023 fail-closed: 실제 서버 인증(세션 검증) 증빙을 확인하는 자리.
+   서버 인증 연동 전까지는 항상 false이며, DEMO_MODE 값과 무관하게 false이면
+   어떤 경로에서도 loggedIn=true · cPhoneOk=true(본인인증 완료)로 바뀌지 않는다. */
+function hasVerifiedServerSession(){ return false; }
+function authBlockNotice(){ return DEMO_MODE ? DEMO_AUTH_NOTICE : AUTH_SERVER_REQUIRED_NOTICE; }
+var DEMO_PERSONAL_FIELDS = { auCName:'cName', auCPhone:'cPhone', auCEmail:'cEmail', auCCode:'cCode', auVName:'vName', auVCeo:'vCeo', auVBiz:'vBiz', auVPhone:'vPhone', auVTelecomNo:'vTelecomNo', auLName:'lName', auLPhone:'lPhone' };
 
 /* ================= helpers ================= */
 var $ = function(s){ return document.querySelector(s); };
@@ -10086,6 +10108,7 @@ function renderScanStep(){
 }
 
 function handlePhoto(file){
+  if(DEMO_MODE){ demoPrivacyBlocked(); return; }
   if(!file) return;
   var c = state.c;
   if(c.photoUrl){ try{ URL.revokeObjectURL(c.photoUrl); }catch(e){} }
@@ -14687,7 +14710,9 @@ try{
     customerProgressInfo:customerProgressInfo, activeCustomerReq:activeCustomerReq, BID_TPL:BID_TPL,
     admCsvExport:admCsvExport, admCsvRows:admCsvRows, admVendFiltered:admVendFiltered, admReqFiltered:admReqFiltered, admLogFiltered:admLogFiltered,
     subDaysLeft:subDaysLeft, hideToast:hideToast, showBidErr:showBidErr, onBidAmtInput:onBidAmtInput,
-    state: state, GATE_LOGS: (typeof GATE_LOGS !== 'undefined' ? GATE_LOGS : null),
+    state: state, GATE_LOGS: (typeof GATE_LOGS !== 'undefined' ? GATE_LOGS : null), DEMO_MODE: DEMO_MODE, DEMO_AUTH_NOTICE: DEMO_AUTH_NOTICE,
+    getDemoMode: function(){ return DEMO_MODE; }, setDemoMode: function(v){ DEMO_MODE = !!v; return DEMO_MODE; },
+    hasVerifiedServerSession: hasVerifiedServerSession, AUTH_SERVER_REQUIRED_NOTICE: AUTH_SERVER_REQUIRED_NOTICE, DEMO_PRIVACY_NOTICE: DEMO_PRIVACY_NOTICE,
     aiSearchPick:aiSearchPick, otherCat:otherCat, profileFor:profileFor, pinsForScene:pinsForScene, sceneKeyOf:sceneKeyOf, SCAN_3D:SCAN_3D,
     scanSceneKeyFor:scanSceneKeyFor, scanBadgesFor:scanBadgesFor, SCAN_BADGE_OVERRIDES:SCAN_BADGE_OVERRIDES, aiChipsFor:aiChipsFor,
     hoguJudge:hoguJudge, HOGU_DB:HOGU_DB, hoguHtml:hoguHtml,
@@ -15211,6 +15236,7 @@ function setTransformStyle(key){
   showToast(st.name + ' 스타일 적용 · 참고 예시 ' + st.range);
 }
 function handleTransformPhoto(file){
+  if(DEMO_MODE){ demoPrivacyBlocked(); return; }
   if(!file) return;
   state.transform.customName = file.name;
   try{
@@ -15412,6 +15438,7 @@ function vendorFieldBoardHtml(){
   '</div>';
 }
 function fieldUpload(stageKey, name, isDemo){
+  if(DEMO_MODE && !isDemo){ demoPrivacyBlocked(); return; }
   var fb = state.fieldBoard; if(!fb || !fb.created) return;
   var idx = fieldStageIdx(stageKey); if(idx < 0) return;
   var st = fb.stages[idx];
@@ -16033,14 +16060,17 @@ panelC.addEventListener('change', function(e){
   if(state.role === 'customer' && state.c.step === 2) scheduleDraftSave();
   if(e.target && e.target.id === 'detCarModel'){ state.c.details.carModel = e.target.value.slice(0, 40); refreshDesign(); return; }
   if(e.target && e.target.id === 'photoInput'){
+    if(DEMO_MODE){ e.target.value = ''; demoPrivacyBlocked(); return; }
     handlePhoto(e.target.files && e.target.files[0]);
   }
   if(e.target && e.target.id === 'hgPhoto'){
+    if(DEMO_MODE){ e.target.value = ''; demoPrivacyBlocked(); return; }
     var hf = e.target.files && e.target.files[0];
     if(hf){ state.hogu.photoName = hf.name; renderPlay(); showToast('영수증 사진 첨부됨 · ' + hf.name + ' (미리보기)'); }
     return;
   }
   if(e.target && e.target.id === 'txPhotoInput'){
+    if(DEMO_MODE){ e.target.value = ''; demoPrivacyBlocked(); return; }
     handleTransformPhoto(e.target.files && e.target.files[0]);
   }
 });
@@ -16084,7 +16114,7 @@ modalSheetEl.addEventListener('click', function(e){
   }
   /* auth */
   var atab = t.closest('[data-authtab]');
-  if(atab){ authSyncDraft(); state.authDraft.tab = atab.dataset.authtab; renderModal(); return; }
+  if(atab){ authSyncDraft(); state.authDraft.tab = atab.dataset.authtab; state.authDraft.demoBlocked=''; renderModal(); return; }
   var acat = t.closest('[data-authcat]');
   if(acat && state.authDraft){
     authSyncDraft();
@@ -16142,10 +16172,10 @@ modalSheetEl.addEventListener('click', function(e){
   if(atg && state.authDraft){ authSyncDraft(); var tk = atg.dataset.authtoggle; state.authDraft[tk] = !state.authDraft[tk]; renderModal(); return; }
   var alk = t.closest('[data-authlkind]');
   if(alk && state.authDraft){ authSyncDraft(); state.authDraft.lKind = alk.dataset.authlkind; state.authDraft.lName = state.auth.loggedIn ? (alk.dataset.authlkind === 'vendor' ? state.auth.vendor.name : state.auth.customer.name) : ''; state.authDraft.lPhone = state.auth.loggedIn ? (alk.dataset.authlkind === 'vendor' ? state.auth.vendor.phone : state.auth.customer.phone) : ''; renderModal(); return; }
-  if(t.closest('#auCodeSend')){ authSyncDraft(); var ph = (state.authDraft.cPhone || '').replace(/\D/g, ''); if(ph.length < 10){ showToast('휴대폰 번호를 먼저 입력해 주세요'); return; } state.authDraft.cCodeSent = true; state.authDraft.cPhoneOk = false; state.authDraft.cCodeHint = '데모 인증번호 123456 을 입력해 주세요'; renderModal(); showToast('인증번호를 발송했어요 (데모 123456)'); return; }
+  if(t.closest('#auCodeSend')){ authSyncDraft(); if(!hasVerifiedServerSession()){ demoAuthBlock('otp'); return; } /* 서버 인증 연동 지점: 실제 SMS 발송 API 성공 응답을 받은 뒤에만 cCodeSent = true */ var ph = (state.authDraft.cPhone || '').replace(/\D/g, ''); if(ph.length < 10){ showToast('휴대폰 번호를 먼저 입력해 주세요'); return; } state.authDraft.cCodeSent = false; state.authDraft.cPhoneOk = false; state.authDraft.cCodeHint = '휴대폰 본인인증은 서버 연동 후 열립니다'; renderModal(); showToast(authBlockNotice()); return; }
   var snsB = t.closest('[data-sns]');
-  if(snsB){ showToast(snsB.dataset.sns + ' 1초 가입 (미리보기) — 실제 외부 로그인 미연동 · 휴대폰 본인인증은 견적·계약 시에만'); return; }
-  if(t.closest('#auCodeOk')){ authSyncDraft(); if((state.authDraft.cCode || '').trim() === '123456'){ state.authDraft.cPhoneOk = true; state.authDraft.cCodeHint = '휴대폰 인증이 완료됐어요'; renderModal(); } else { state.authDraft.cCodeHint = '데모 인증번호는 123456 입니다'; renderModal(); showToast('인증번호를 확인해 주세요 (데모 123456)'); } return; }
+  if(snsB){ if(!hasVerifiedServerSession()){ demoAuthBlock('sns'); return; } showToast(snsB.dataset.sns + ' 가입 — 실제 외부 로그인 연동 후 사용할 수 있어요'); return; }
+  if(t.closest('#auCodeOk')){ authSyncDraft(); if(!hasVerifiedServerSession() || !state.authDraft){ demoAuthBlock('otp'); return; } /* 서버 인증 연동 지점: 실제 서버 인증 API가 코드 일치를 확인한 경우에만 cPhoneOk = true (데모 고정 인증번호 수용 경로 제거) */ state.authDraft.cPhoneOk = false; state.authDraft.cCodeHint = '휴대폰 본인인증은 서버 연동 후 열립니다'; renderModal(); showToast(authBlockNotice()); return; }
   if(t.closest('#auCustomerSubmit')){ authCustomerSubmit(); return; }
   if(t.closest('#auVendorSubmit')){ authVendorSubmit(); return; }
   if(t.closest('#auLoginSubmit')){ authLoginSubmit(); return; }
@@ -16218,6 +16248,7 @@ modalSheetEl.addEventListener('keydown', function(e){
   else if(e.target && e.target.id === 'disputeText' && e.key === 'Enter'){ e.preventDefault(); submitDispute(); }
 });
 modalSheetEl.addEventListener('change', function(e){
+  if(e.target && (e.target.id === 'auVFile' || e.target.id === 'auVQuickFile' || e.target.id === 'auVLicenseFile') && DEMO_MODE){ e.target.value = ''; demoPrivacyBlocked(); return; }
   if(e.target && (e.target.id === 'auVFile' || e.target.id === 'auVQuickFile') && state.authDraft){ var f = e.target.files && e.target.files[0]; if(f){ state.authDraft.vFile = f.name; state.authDraft.vFileSize = f.size; renderModal(); if(e.target.id === 'auVQuickFile') showToast('사업자등록증 AI 자동 인식 완료 (미리보기) — 상호·사업자번호·업종 자동 입력'); } return; }
   if(e.target && e.target.id === 'auVLicenseFile' && state.authDraft){ var f2 = e.target.files && e.target.files[0]; if(f2){ state.authDraft.vLicenseFile = f2.name; state.authDraft.vLicenseSize = f2.size; renderModal(); } return; }
 });
@@ -16235,6 +16266,36 @@ modalSheetEl.addEventListener('input', function(e){
   if(e.target && e.target.id === 'reviewText' && state.reviewDraft) state.reviewDraft.text = e.target.value;
   if(e.target && e.target.id === 'disputeText' && state.disputeDraft) state.disputeDraft.text = e.target.value;
 });
+/* AG-023: 데모 모드 전역 개인정보·첨부파일 차단 (캡처 단계에서 먼저 막아 상태·화면에 저장되지 않게) */
+['input', 'change'].forEach(function(evName){
+  document.addEventListener(evName, function(e){
+    if(!DEMO_MODE) return;
+    var t = e.target;
+    if(!t || t.tagName !== 'INPUT') return;
+    var pid = t.id || '';
+    if(t.type === 'file' || DEMO_PERSONAL_FIELDS[pid]){
+      try{ t.value = ''; }catch(_e){}
+      var d = state.authDraft;
+      if(d && DEMO_PERSONAL_FIELDS[pid]) d[DEMO_PERSONAL_FIELDS[pid]] = '';
+      if(t.id === 'hgPhoto' && state.hogu) state.hogu.photoName = '';
+      if(t.id === 'txPhotoInput' && state.transform){ state.transform.customName = ''; state.transform.customUrl = ''; }
+      try{ e.stopImmediatePropagation(); e.preventDefault(); }catch(_e2){}
+      demoPrivacyBlocked();
+    }
+  }, true);
+});
+(function(){
+  demoLockFileInputs(document);
+  try{
+    var _demoSweepT = null;
+    var mo = new MutationObserver(function(){
+      if(!DEMO_MODE || _demoSweepT) return;
+      _demoSweepT = setTimeout(function(){ _demoSweepT = null; demoLockFileInputs(document); }, 60);
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  }catch(e){}
+})();
+
 document.getElementById('modalScrim').addEventListener('click', closeModal);
 
 document.getElementById('panel-vendor').addEventListener('click', function(e){
@@ -16258,6 +16319,7 @@ document.getElementById('panel-vendor').addEventListener('click', function(e){
   var b = t.closest('[data-bid-open]'); if(b){ openBid(b.dataset.bidOpen); return; }
 });
 document.getElementById('panel-vendor').addEventListener('change', function(e){
+  if(DEMO_MODE && e.target && (e.target.id === 'vContractFile' || e.target.id === 'vaPhotoFile')){ e.target.value = ''; demoPrivacyBlocked(); return; }
   if(e.target && e.target.id === 'vContractFile'){ vendorContractUpload(e.target.files && e.target.files[0]); }
   if(e.target && e.target.id === 'vaPhotoFile'){ var vpf = e.target.files && e.target.files[0]; fieldUpload(e.target.dataset.fbstage, vpf ? vpf.name : null, false); }
 });
@@ -16359,7 +16421,7 @@ function authFreshDraft(tab){
     cRegion:'', cDistrict:'', cZone:'', cRegQuery:'',
     vName:'', vCeo:'', vBiz:'', vPhone:'', vCats:[], vRegion:'', vDistrict:'', vZone:'', vRegQuery:'', vFile:'', vFileSize:0,
     vLicense:false, vLicenseFile:'', vLicenseSize:0, vAgree:false, vKccPledge:false, vTelecomNo:'', vTelecomAgree:false,
-    lKind:'customer', lName:'', lPhone:'' };
+    lKind:'customer', lName:'', lPhone:'', demoBlocked:'' };
 }
 /* 회원가입 활동 권역 선택 — 시/도 → 시·군·구 → 세부 생활권 (전국 통합 행정구역 데이터 공용) + 실시간 지역 검색 */
 function authRegionHitsHtml(p){
@@ -16448,7 +16510,7 @@ function authSheetHtml(){
       '<div class="auth-sec"><label class="auth-lb">이름 <b>필수</b></label><input class="vs-input" id="auCName" maxlength="20" placeholder="예: 홍길동" value="' + esc(d.cName) + '"></div>' +
       '<div class="auth-sec"><label class="auth-lb">휴대폰 번호 <b>필수</b></label>' +
         '<div class="auth-row"><input class="vs-input" id="auCPhone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-XXXX-XXXX" value="' + esc(d.cPhone) + '"><button type="button" class="auth-mini" id="auCodeSend">' + (d.cCodeSent ? '재발송' : '인증번호') + '</button></div>' +
-        (d.cCodeSent ? '<div class="auth-row" style="margin-top:7px"><input class="vs-input" id="auCCode" inputmode="numeric" maxlength="6" placeholder="인증번호 6자리 (데모 123456)" value="' + esc(d.cCode) + '"><button type="button" class="auth-mini" id="auCodeOk">' + (d.cPhoneOk ? '인증 완료 ✓' : '확인') + '</button></div>' + (d.cCodeHint ? '<p class="auth-hint">' + esc(d.cCodeHint) + '</p>' : '') : '') +
+        (d.cCodeSent ? '<div class="auth-row" style="margin-top:7px"><input class="vs-input" id="auCCode" inputmode="numeric" maxlength="6" placeholder="인증번호 6자리" value="' + esc(d.cCode) + '"><button type="button" class="auth-mini" id="auCodeOk">' + (d.cPhoneOk ? '인증 완료 ✓' : '확인') + '</button></div>' + (d.cCodeHint ? '<p class="auth-hint">' + esc(d.cCodeHint) + '</p>' : '') : '') +
       '</div>' +
       '<div class="auth-sec"><label class="auth-lb">이메일 <span>선택</span></label><input class="vs-input" id="auCEmail" type="email" maxlength="40" placeholder="이메일 주소 입력" value="' + esc(d.cEmail) + '"></div>' +
       '<div class="auth-sec"><label class="auth-lb">주로 이용하는 권역 <span>선택 · 시/도 → 시·군·구 → 생활권</span></label>' +
@@ -16497,14 +16559,19 @@ function authSheetHtml(){
       '<div class="auth-sec"><label class="auth-lb">' + (d.lKind === 'vendor' ? '업체명' : '이름') + '</label><input class="vs-input" id="auLName" maxlength="30" placeholder="' + (d.lKind === 'vendor' ? '예: 오로라 파트너스' : '예: 홍길동') + '" value="' + esc(d.lName) + '"></div>' +
       '<div class="auth-sec"><label class="auth-lb">연락처</label><input class="vs-input" id="auLPhone" type="tel" maxlength="13" placeholder="010-XXXX-XXXX" value="' + esc(d.lPhone) + '"></div>' +
       '<button type="button" class="cta orange" id="auLoginSubmit">로그인 <span class="cta-ar">→</span></button>' +
-      '<p class="auth-hint">' + (state.auth.loggedIn ? '데모 계정으로 바로 체험할 수 있어요 · 현재 ' + esc(state.auth.customer.name) + ' 님 로그인 상태' : '로그인이 필요해요 · 이름과 연락처를 입력해 주세요') + '</p>';
+      '<p class="auth-hint">' + (state.auth.loggedIn ? '로그인 상태예요 · 현재 ' + esc(state.auth.kind === 'vendor' ? state.auth.vendor.name : state.auth.customer.name) + ' 님' : (DEMO_MODE ? '지금은 둘러보기만 가능해요 · 로그인·회원가입은 서버 연동 후 열립니다' : '로그인이 필요해요 · 이름과 연락처를 입력해 주세요')) + '</p>';
   }
   return '<div class="sheet-grip"></div>' +
     '<div class="sheet-top"><div><b class="sheet-t">회원가입 · 로그인</b><span class="sheet-s">AI 고래딜 계정</span></div><button type="button" class="sheet-x" data-ms-close aria-label="닫기">' + I.x + '</button></div>' +
-    tabs + body;
+    tabs + authDemoNoticeHtml() + demoLockAuthHtml(body);
 }
 function authSyncDraft(){
   var d = state.authDraft; if(!d) return;
+  if(DEMO_MODE){
+    /* AG-023: 데모 모드에서는 실제 이름·연락처·사업자번호·인증번호를 상태에 저장하지 않는다 */
+    Object.keys(DEMO_PERSONAL_FIELDS).forEach(function(id){ var e = document.getElementById(id); if(e && e.value) e.value = ''; });
+    d.cName=''; d.cPhone=''; d.cEmail=''; d.cCode=''; d.vName=''; d.vCeo=''; d.vBiz=''; d.vPhone=''; d.vTelecomNo=''; d.lName=''; d.lPhone='';
+  }
   function val(id){ var e = document.getElementById(id); return e ? e.value : null; }
   var v;
   if((v = val('auCName')) != null) d.cName = v;
@@ -16523,8 +16590,56 @@ function authSyncDraft(){
     var bz = document.getElementById('auVBiz'); if(bz && document.activeElement === bz) bz.value = d.vBiz;
   }
 }
+/* AG-008 데모 인증 차단: 성공 처리 대신 시트 안에 명확한 한글 안내를 표시하고 입력값은 유지한다 */
+function demoAuthBlock(kind){
+  var d = state.authDraft;
+  if(d){ d.demoBlocked = kind || 'auth'; d.cPhoneOk = false; d.cCodeSent = false; d.cCode = ''; }
+  renderModal();
+  showToast(authBlockNotice());
+  var n = document.getElementById('auDemoNotice');
+  if(n && n.scrollIntoView){ try{ n.scrollIntoView({ block:'nearest' }); }catch(e){} }
+  return false;
+}
+function authDemoNoticeHtml(){
+  var d = state.authDraft || {};
+  if(!DEMO_MODE && !d.demoBlocked) return '';
+  return '<div class="auth-demo-notice' + (d.demoBlocked ? ' is-blocked' : '') + '" id="auDemoNotice" role="alert"><b>' + (DEMO_MODE ? '데모 체험 모드 안내' : '로그인 안내') + '</b><span>' + esc(authBlockNotice()) + '</span></div>';
+}
+/* AG-023: 데모 모드에서 개인정보·첨부파일 입력/저장 차단 */
+function demoPrivacyBlocked(){
+  showToast(DEMO_PRIVACY_NOTICE);
+  var n = document.getElementById('auDemoNotice');
+  if(n) n.classList.add('is-blocked');
+  var d = state.authDraft; if(d) d.demoBlocked = 'privacy';
+  return false;
+}
+function demoLockAuthHtml(html){
+  if(!DEMO_MODE) return html;
+  return html.replace(/<input\b[^>]*>/g, function(tag){
+    if(/\bdisabled\b/.test(tag)) return tag;
+    var idm = tag.match(/\bid="([^"]+)"/);
+    var fid = idm ? idm[1] : '';
+    if(/^au(CName|CPhone|CCode|CEmail|VName|VCeo|VBiz|VPhone|VTelecomNo|LName|LPhone|VQuickFile|VFile|VLicenseFile)$/.test(fid) || /\btype="file"/.test(tag)){
+      return tag.replace(/>$/, ' disabled data-demo-blocked="1" aria-disabled="true" title="데모 체험 모드에서는 입력할 수 없어요">');
+    }
+    return tag;
+  });
+}
+function demoLockFileInputs(root){
+  if(!DEMO_MODE) return;
+  try{
+    var list = (root || document).querySelectorAll('input[type=file]');
+    for(var i = 0; i < list.length; i++){
+      var el = list[i];
+      if(!el.disabled) el.disabled = true;
+      el.setAttribute('data-demo-blocked', '1');
+      el.setAttribute('title', '데모 체험 모드에서는 파일을 올릴 수 없어요');
+    }
+  }catch(e){}
+}
 function authCustomerSubmit(){
   var d = state.authDraft; authSyncDraft();
+  if(!hasVerifiedServerSession()){ demoAuthBlock('customer'); return; } /* AG-023 fail-closed: DEMO_MODE 값과 무관하게 서버 인증 증빙 전에는 고객 가입 성공 처리하지 않음 */
   var name = (d.cName || '').trim(), phone = (d.cPhone || '').trim();
   if(!name){ var n = document.getElementById('auCName'); if(n) n.focus(); showToast('이름을 입력해 주세요'); return; }
   if(phone.replace(/\D/g, '').length < 10){ var p = document.getElementById('auCPhone'); if(p) p.focus(); showToast('휴대폰 번호를 확인해 주세요'); return; }
@@ -16541,6 +16656,7 @@ function authCustomerSubmit(){
 }
 function authVendorSubmit(){
   var d = state.authDraft; authSyncDraft();
+  if(!hasVerifiedServerSession()){ demoAuthBlock('vendor'); return; } /* AG-023 fail-closed: DEMO_MODE 값과 무관하게 서버 인증 증빙 전에는 업체 가입 성공 처리하지 않음 */
   if(!(d.vName || '').trim()){ var e1 = document.getElementById('auVName'); if(e1) e1.focus(); showToast('업체명을 입력해 주세요'); return; }
   if(!(d.vCeo || '').trim()){ showToast('대표자명을 입력해 주세요'); return; }
   if((d.vBiz || '').replace(/\D/g, '').length !== 10){ showToast('사업자등록번호 10자리를 확인해 주세요'); return; }
@@ -16571,6 +16687,7 @@ function authVendorSubmit(){
 }
 function authLoginSubmit(){
   var d = state.authDraft; authSyncDraft();
+  if(!hasVerifiedServerSession()){ demoAuthBlock('login'); return; } /* AG-023 fail-closed: DEMO_MODE 값과 무관하게 서버 인증 증빙 전에는 로그인 성공 처리하지 않음 */
   var name = (d.lName || '').trim();
   if(!name){ var n = document.getElementById('auLName'); if(n) n.focus(); showToast((d.lKind === 'vendor' ? '업체명' : '이름') + '을 입력해 주세요'); return; }
   state.auth.loggedIn = true; state.auth.kind = d.lKind;
@@ -16754,6 +16871,7 @@ function vendorContractCardHtml(){
   '</div>';
 }
 function vendorContractUpload(file){
+  if(DEMO_MODE){ demoPrivacyBlocked(); return; }
   if(!file) return;
   var ctx = contractContext(); var key = ctx.key;
   var doc = { id:'doc' + Date.now(), key:key, name:file.name, size:file.size, mime:file.type || '', at:nowStamp(), sentAt:'', hash:simpleHash(file.name + '|' + file.size + '|' + (file.lastModified || Date.now())), status:'uploaded', source:'upload' };
