@@ -6679,6 +6679,7 @@ var SEARCH_EXTRA = {
   '인터넷·TV 결합':'TV 설치 티비 TV 인터넷 TV 결합 인터넷+TV',
   '인터넷전화·키폰':'기업 전화 인터넷 전화 키폰 대표번호 070',
   '인터넷·TV 다회선':'다회선 인터넷 다회선',
+  '휴대폰 신규·번호이동·기기변경':'핸드폰', '휴대폰+인터넷 유무선 결합':'핸드폰',
   '도배·장판':'아파트 도배 도배 장판 벽지 페인트 마루 바닥',
   '욕실·수전·타일':'화장실 타일 화장실 욕실 타일 수전 화장실 공사',
   '중문·샷시·창호':'방충망 중문 샷시 창호 방충망 교체',
@@ -6759,6 +6760,32 @@ function searchLabelHit(ql, label){
   }
   return best;
 }
+/* 2027-01-02 AG-030 · 여러 단어 검색('간판 제작', '로고 디자인')에서 품목 선택 우선순위 수정.
+   기존에는 토큰별 점수를 단순 합산해, 품목명 단어('간판')와 보조 키워드('제작' 등)가 같은 점수로 묶여
+   먼저 나온 엉뚱한 품목('영상 편집·촬영')이 선택되던 문제. 이제 ① 더 많은 단어가 맞는 후보 → ② 품목·분야 이름의
+   단어로 맞은 후보 → ③ 첫 단어(대상)가 맞은 후보 → ④ 점수 순으로 고른다. */
+function searchPickScore(label, words, ql, toks){
+  var hit = searchLabelHit(ql, label);
+  if(hit) return { labelHit:hit, matched:0, labelMatched:0, firstHit:0, score:0 };
+  var lw = searchWords(label), matched = 0, labelMatched = 0, firstHit = 0, score = 0;
+  toks.forEach(function(tok, i){
+    var lh = searchWordHit(tok, lw);
+    var h = lh ? lh * 2 : searchWordHit(tok, words);
+    if(!h) return;
+    matched++;
+    if(lh) labelMatched++;
+    if(i === 0) firstHit = 1;
+    score += h;
+  });
+  return { labelHit:0, matched:matched, labelMatched:labelMatched, firstHit:firstHit, score:score };
+}
+function searchPickBetter(a, b){
+  if(a.labelHit !== b.labelHit) return a.labelHit > b.labelHit;
+  if(a.matched !== b.matched) return a.matched > b.matched;
+  if(a.labelMatched !== b.labelMatched) return a.labelMatched > b.labelMatched;
+  if(a.firstHit !== b.firstHit) return a.firstHit > b.firstHit;
+  return a.score > b.score;
+}
 function aiSearchPick(q){
   q = String(q || '').trim();
   if(!q) return null;
@@ -6767,26 +6794,18 @@ function aiSearchPick(q){
     var al = SEARCH_ALIAS[ql], af = findOther(al);
     if(af && af.item && af.item.label === al) return { type:'item', label:al };
   }
-  var best = null, bestScore = 0;
+  var best = null, bestScore = null;
   CAT_ORDER.forEach(function(k){
-    var c = CATS[k], sc = searchLabelHit(ql, c.name);
-    if(!sc){
-      var words = searchWords(c.name + ' ' + c.sub);
-      toks.forEach(function(tok){ sc += searchWordHit(tok, words); });
-    }
-    if(sc > bestScore){ bestScore = sc; best = { type:'cat', key:c.key, label:c.name }; }
+    var c = CATS[k], sc = searchPickScore(c.name, searchWords(c.name + ' ' + c.sub), ql, toks);
+    if(!bestScore || searchPickBetter(sc, bestScore)){ bestScore = sc; best = { type:'cat', key:c.key, label:c.name }; }
   });
   OTHER_GROUPS.forEach(function(g){
     g.items.forEach(function(o){
-      var sc = searchLabelHit(ql, o.label);
-      if(!sc){
-        var words = itemSearchWords(o);
-        toks.forEach(function(tok){ sc += searchWordHit(tok, words); });
-      }
-      if(sc > bestScore){ bestScore = sc; best = { type:'item', label:o.label }; }
+      var sc = searchPickScore(o.label, itemSearchWords(o), ql, toks);
+      if(!bestScore || searchPickBetter(sc, bestScore)){ bestScore = sc; best = { type:'item', label:o.label }; }
     });
   });
-  return (best && bestScore >= 2) ? best : null;
+  return (best && (bestScore.labelHit >= 2 || bestScore.score >= 2)) ? best : null;
 }
 /* 전체 카테고리 미니 카드 아이콘 — 24px 선형 SVG */
 var ICONS = {
