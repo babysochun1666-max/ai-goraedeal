@@ -6840,6 +6840,36 @@ var ICONS = {
   package: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L20 8v8l-8 4.5L4 16V8z"/><path d="M4 8l8 4.5L20 8M12 12.5v8"/></svg>',
   factory: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5V10l5 3v-3l5 3V6.5h6.5v14z"/><path d="M7 16.5h2M12 16.5h2M17 16.5h1"/></svg>'
 };
+/* 2027-01-02 AG-032 · 검색 엣지 보정 — 한 글자 대상 토큰('앱','집','차','꽃' 등) 보존 + 의도어만 남은 질의 미매칭 처리.
+   PR #10(의도어 제외)·PR #11(aiSearchPick 우선순위)과의 merge 충돌 0을 위해 기존 searchTokens 줄은 고치지 않고
+   이 위치에서 searchTokens만 감싸 재정의하며, 동의어(SEARCH_EXTRA)·별칭(SEARCH_ALIAS)은 객체에 뒤에서 덧붙인다. */
+function ag032IntentWord(tok){
+  if(typeof searchIntentWord === 'function'){ try { return searchIntentWord(tok); } catch(e){} }
+  var W = ['견적','비교','가격','비용','추천','시세','상담','업체','최저가','후기','정보','조회','순위','가성비','알아보기','견적비교','가격비교'];
+  if(W.indexOf(tok) >= 0) return true;
+  return tok.replace(/가격|비교|견적|비용|추천|시세|상담|업체|최저가|후기|정보|조회|순위|가성비|알아보기/g, '') === '';
+}
+/* 기존: 2글자 이상 토큰만 사용 → '앱 제작'의 '앱', '집 청소'의 '집' 같은 한 글자 대상이 통째로 씹혔다.
+   변경: 1글자 이상 토큰을 순서 그대로 유지하고, 범용 의도어 토큰은 제외한다(의도어만 남으면 [] → 미매칭). */
+searchTokens = function(q){
+  return String(q || '').toLowerCase().split(/[\s,]+/).filter(function(t){ return t.length >= 1 && !ag032IntentWord(t); });
+};
+/* 한 글자 대상 + 보조 토큰이 함께 있을 때 실제 품목으로 이어지는 최소 동의어(96품목 라벨은 변경 없음) */
+var ag032BaseItemWords = itemSearchWords;
+itemSearchWords = function(o){
+  var all = ag032BaseItemWords(o);
+  /* 한 글자 단어는 품목명·ITEM_KW·SEARCH_EXTRA에서 온 것만 인정한다. 옵션 tags의 '수'(개수)·'룸'·'양'·'키' 같은
+     조사성 한 글자 단어가 '수 있어', '방 룸' 같은 무관한 질의에 약하게 걸리는 노이즈를 막는다. */
+  var strong = searchWords(o.label + ' ' + (ITEM_KW[o.label] || '') + ' ' + (SEARCH_EXTRA[o.label] || ''));
+  return all.filter(function(w){ return w.length >= 2 || strong.indexOf(w) >= 0; });
+};
+SEARCH_EXTRA['청소·정리수납'] = '집 청소 집청소';
+SEARCH_EXTRA['자동차 검사·정비'] = '차 수리 차수리 자동차 수리';
+SEARCH_EXTRA['꽃·데코레이션'] = ((SEARCH_EXTRA['꽃·데코레이션'] || '') + ' 꽃 배달 꽃배달').trim();
+SEARCH_ALIAS['앱제작'] = '앱·서비스 개발';
+SEARCH_ALIAS['집청소'] = '청소·정리수납';
+SEARCH_ALIAS['차수리'] = '자동차 검사·정비';
+SEARCH_ALIAS['꽃배달'] = '꽃·데코레이션';
 function iconForLabel(label, groupKey){
   var s = String(label || '');
   if(/도배|장판|벽지/.test(s)) return 'paint';
