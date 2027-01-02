@@ -4445,7 +4445,7 @@ body[data-role="customer"] #cHome .cats#cats6 .cat.cat-all.cat-all .cat-all-tx s
     <div class="cstep" id="cs1">
       <div id="cHome">
       <div class="uhbar" aria-label="내 정보">
-        <button type="button" class="uh-hello" data-auth-open="login" data-auth-label="1">홍길동 님</button>
+        <button type="button" class="uh-hello" data-auth-open="login" data-auth-label="1">로그인 / 회원가입</button>
         <div class="uh-right">
           <button type="button" class="uh-join" data-auth-open="customer" aria-label="회원가입 · 로그인">가입 · 로그인</button>
           <button type="button" class="uh-btn bell bell-btn zero" data-bell="customer" aria-label="알림" title="알림"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16.5V11a6 6 0 1 0-12 0v5.5L4.2 18.8h15.6z"/><path d="M10 21.2a2.2 2.2 0 0 0 4 0"/></svg><b data-bell-count="customer">0</b></button>
@@ -7624,7 +7624,7 @@ var state = {
 };
 var incSeq = 100, contractSeq = 0, chatContexts = null;
 state.auth = {
-  loggedIn: true, kind: 'customer', tab: 'customer',
+  loggedIn: false, kind: 'customer', tab: 'customer',
   customer: { name:'홍길동', phone:'010-XXXX-XXXX', email:'' },
   vendor: { name:'오로라 파트너스', ceo:'김도윤', bizNo:'123-45-67890', phone:'02-XXXX-XXXX', cats:['가전·인터넷','인테리어·집수리'], region:'서울' }
 };
@@ -16552,7 +16552,7 @@ function authLoginSubmit(){
 }
 function syncAuthUi(){
   $$('[data-auth-label]').forEach(function(b){
-    b.textContent = state.auth.kind === 'vendor' ? '🤝 ' + state.auth.vendor.name : state.auth.customer.name + ' 님';
+    b.textContent = !state.auth.loggedIn ? '로그인 / 회원가입' : (state.auth.kind === 'vendor' ? '🤝 ' + state.auth.vendor.name : state.auth.customer.name + ' 님');
   });
 }
 
